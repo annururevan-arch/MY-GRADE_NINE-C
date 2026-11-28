@@ -774,7 +774,12 @@ async function phoneSave(row, values) {
 }
 async function phoneReview(id, status, note = '') {
   try {
-    const { error } = await SB.from('phone_permissions').update({ status, teacher_note:note, reviewed_by:U.id, reviewed_at:new Date().toISOString() }).eq('id', id);
+    if (!SB) throw new Error('Supabase belum tersedia.');
+    const { data: authData, error: authError } = await SB.auth.getUser();
+    if (authError) throw authError;
+    const reviewerId = authData && authData.user ? authData.user.id : null;
+    if (!reviewerId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(reviewerId)) throw new Error('ID akun guru tidak valid. Silakan keluar lalu masuk kembali.');
+    const { error } = await SB.from('phone_permissions').update({ status, teacher_note:note, reviewed_by:reviewerId, reviewed_at:new Date().toISOString() }).eq('id', id);
     if (error) throw error;
     await phoneLoad(true); toast(status === 'approved' ? 'Permohonan disetujui.' : status === 'rejected' ? 'Permohonan ditolak.' : 'Peninjauan diperbarui.');
   } catch(e) { console.error('Tinjau izin HP:',e); toast('Gagal memperbarui status: ' + (e.message || 'Periksa izin.'), 'err'); }
