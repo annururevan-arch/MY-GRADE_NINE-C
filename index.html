@@ -1281,8 +1281,13 @@ document.addEventListener('input', (e) => {
   if (cur === 'kas' || cur === 'summary') { /* ringkasan tidak bergantung filter */ }
 });
 document.addEventListener('change', (e) => {
+  const k = e.target.dataset && e.target.dataset.f;
+  if (k && e.target.type === 'date' && F[k] !== e.target.value) {
+    F[k] = e.target.value;
+    if (cur === 'izin') render();
+  }
   if (e.target.name === 'choice') { const w = e.target.closest('form'), on = e.target.value === 'bringing'; w.querySelectorAll('.bring').forEach((x) => { x.hidden = !on; x.querySelectorAll('input[name=model],textarea[name=reason]').forEach((i) => { i.required = on; }); }); }
-  if (e.target.dataset && e.target.dataset.f && e.target.tagName === 'SELECT') { /* sudah ditangani oleh event input */ }
+  if (k && e.target.tagName === 'SELECT') { /* sudah ditangani oleh event input */ }
 });
 document.addEventListener('submit', (e) => {
   if (e.target.id === 'sum-bulk-form') { e.preventDefault(); A.sumbulksave(e.target); return; }
