@@ -536,7 +536,7 @@ function todayPanel() {
 /* ---------- navigasi & shell ---------- */
 const NAVS = {
   admin: [['akun', 'Manajemen Akun', 'key'], ['summary_mass', 'Input Summary Book Massal', 'bookcheck'], ['asas', 'Menu ASAS', 'graduation-cap'], ['galeri', 'Galeri', 'image'], ['pengumuman', 'Pengumuman', 'megaphone'], ['pengaturan', 'Pengaturan', 'settings'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator']],
-  student: [['dash', 'Dashboard', 'home'], ['profil', 'Profil Kelas', 'school'], ['struktur', 'Struktur Kelas', 'network'], ['jadwal', 'Jadwal Pelajaran & Piket', 'calendar'], ['galeri', 'Galeri', 'image'], ['summary', 'Summary Book', 'bookcheck'], ['asas', 'Menu ASAS', 'graduation-cap'], ['bta', 'BTA', 'book'], ['kas', 'Kas Kelas', 'wallet'], ['izin', 'Permission to Carry a Cell Phone', 'phone'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator']],
+  student: [['dash', 'Dashboard', 'home'], ['profil', 'Profil Kelas', 'school'], ['struktur', 'Struktur Kelas', 'network'], ['jadwal', 'Jadwal Pelajaran & Piket', 'calendar'], ['galeri', 'Galeri', 'image'], ['summary', 'Summary Book', 'bookcheck'], ['nurix_ai', 'NURIX.AI Summary Book', 'sparkles'], ['asas', 'Menu ASAS', 'graduation-cap'], ['bta', 'BTA', 'book'], ['kas', 'Kas Kelas', 'wallet'], ['izin', 'Permission to Carry a Cell Phone', 'phone'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator']],
   teacher: [['dash', 'Dashboard', 'home'], ['siswa', 'Data Siswa', 'users'], ['profil', 'Profil Kelas', 'school'], ['struktur', 'Struktur Kelas', 'network'], ['jadwal', 'Jadwal Pelajaran & Piket', 'calendar'], ['galeri', 'Galeri', 'image'], ['summary', 'Summary Book', 'bookcheck'], ['asas', 'Menu ASAS', 'graduation-cap'], ['bta', 'BTA', 'book'], ['kas', 'Kas Kelas', 'wallet'], ['izin', 'Permission to Carry a Cell Phone', 'phone'], ['pengumuman', 'Pengumuman', 'megaphone'], ['pengaturan', 'Pengaturan', 'settings'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator']],
 };
 function shell(inner) {
@@ -1178,7 +1178,38 @@ function pCalculator() {
   return html;
 }
 
-const pages = { summary_mass: pSummaryMass, dash: pDash, profil: pProfil, struktur: pStruktur, jadwal: pJadwal, galeri: pGaleri, album: pAlbum, summary: pSummary, asas: pAsas, bta: pBta, kas: pKas, izin: pIzin, kalkulator: pCalculator, siswa: pSiswa, pengumuman: pPengumuman, pengaturan: pPengaturan, akun: pAkun };
+/* ---------- NURIX.AI SUMMARY BOOK (tampilan awal) ---------- */
+function pNurixAI() {
+  if (!U || isP()) return '';
+  return hd('NURIX.AI SUMMARY BOOK', 'Asisten belajar untuk membantu seluruh siswa IX C menyusun Summary Book.') + `
+  <section class="card pad" style="margin-bottom:14px">
+    <div class="ac" style="justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div class="ac">${ic('sparkles')}<b>NURIX.AI</b></div>
+      <span class="pill">IX C EDITION</span>
+    </div>
+    <h3 style="margin:14px 0 6px">Belajar, pahami, lalu rangkum.</h3>
+    <p class="mut">NURIX.AI dirancang untuk membantu memahami materi dan menyusun rangkuman dengan bahasamu sendiri.</p>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card pad"><div class="ac">${ic('image')}<b>Rangkuman dari foto</b></div><p class="mut" style="font-size:13px">Unggah foto halaman buku atau catatan untuk dibaca dan dirangkum.</p></div>
+      <div class="card pad"><div class="ac">${ic('file-text')}<b>Rangkuman dari teks</b></div><p class="mut" style="font-size:13px">Tempel materi atau catatan untuk dirapikan menjadi rangkuman.</p></div>
+      <div class="card pad"><div class="ac">${ic('lightbulb')}<b>Pemahaman materi</b></div><p class="mut" style="font-size:13px">Minta penjelasan istilah, ide utama, dan contoh yang mudah dipahami.</p></div>
+      <div class="card pad"><div class="ac">${ic('clipboard-check')}<b>Periksa hasil</b></div><p class="mut" style="font-size:13px">Tinjau kembali rangkuman sebelum digunakan dalam Summary Book.</p></div>
+    </div>
+  </section>
+  <section class="card pad" style="margin-bottom:14px">
+    <div class="ac">${ic('images')}<b>Kuota foto harian</b></div>
+    <div style="font-size:28px;font-weight:800;margin:8px 0 2px">2 foto / hari</div>
+    <p class="mut" style="font-size:13px">Batas direncanakan per akun siswa dan direset setiap pukul 00.00 WIB. Penggunaan teks direncanakan bebas.</p>
+    <p class="tip">Penghitung kuota belum diaktifkan. Kuota baru akan berlaku setelah backend terpasang agar hitungannya aman dan konsisten di semua perangkat.</p>
+  </section>
+  <section class="card pad">
+    <div class="ac">${ic('shield-check')}<b>Persiapan layanan AI</b></div>
+    <p class="mut" style="font-size:13px;margin-top:8px">Tampilan awal NURIX.AI sudah disiapkan. Fitur mengirim teks/foto dan menghasilkan rangkuman belum aktif karena perlu layanan AI, penyimpanan kuota harian, dan backend yang aman.</p>
+    <span class="pill">Tahap 1 · Tampilan menu</span>
+  </section>`;
+}
+
+const pages = { summary_mass: pSummaryMass, dash: pDash, profil: pProfil, struktur: pStruktur, jadwal: pJadwal, galeri: pGaleri, album: pAlbum, summary: pSummary, nurix_ai: pNurixAI, asas: pAsas, bta: pBta, kas: pKas, izin: pIzin, kalkulator: pCalculator, siswa: pSiswa, pengumuman: pPengumuman, pengaturan: pPengaturan, akun: pAkun };
 
 function render() {
   const app = $('#app'); document.body.classList.toggle('isapp', !!U);
