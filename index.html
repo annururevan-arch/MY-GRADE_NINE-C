@@ -202,6 +202,16 @@ code{background:rgba(255,255,255,.1);color:#dbe2ff}
 .dash-logo{width:104px;height:84px;object-fit:contain;flex:none;border-radius:12px;background:#171036}
 .profile-logo{width:124px;height:100px;object-fit:contain;flex:none;border-radius:12px;background:#171036}
 @media(max-width:420px){.dashhead{gap:10px;padding:12px}.dash-logo{width:82px;height:70px}.profile-logo{width:96px;height:78px}}
+
+/* NURIX CALCULATOR */
+.calc-wrap{max-width:760px;margin:0 auto}.calc-screen{background:linear-gradient(145deg,#10213d,#1c3a62);color:#fff;border-radius:18px;padding:20px;min-height:126px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;box-shadow:0 12px 28px rgba(20,43,74,.16)}
+.calc-expression{font-size:14px;color:#b8c9df;text-align:right;min-height:20px;overflow-wrap:anywhere}.calc-result{font-size:clamp(28px,7vw,40px);font-weight:800;text-align:right;overflow-wrap:anywhere;letter-spacing:-.04em}
+.calc-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0}.calc-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.calc-key{min-height:52px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--navy);font:700 14px inherit;cursor:pointer;box-shadow:0 2px 5px rgba(15,23,42,.035)}
+.calc-key:active{transform:scale(.96)}.calc-key.fn{background:var(--n50);border-color:var(--n100)}.calc-key.op{background:#e7eef7;color:var(--n7)}.calc-key.eq{background:var(--navy);color:#fff;border-color:var(--navy)}.calc-key.danger{color:#b91c1c;background:#fff5f5}.calc-key.wide{grid-column:span 2}
+.calc-history{display:flex;flex-direction:column;gap:8px}.calc-history-item{padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;text-align:right}.calc-history-item small{display:block;color:var(--mut);font-size:11px}.calc-history-item b{color:var(--navy);font-size:14px}
+@media(max-width:420px){.calc-grid{gap:6px}.calc-key{min-height:48px;font-size:12px;border-radius:10px}.calc-wrap .card.pad{padding:12px}}
+
 </style>
 </head>
 <body>
@@ -525,8 +535,8 @@ function todayPanel() {
 
 /* ---------- navigasi & shell ---------- */
 const NAVS = {
-  admin: [['akun', 'Manajemen Akun', 'key'], ['summary_mass', 'Input Summary Book Massal', 'bookcheck'], ['asas', 'Menu ASAS', 'graduation-cap'], ['galeri', 'Galeri', 'image'], ['pengumuman', 'Pengumuman', 'megaphone'], ['pengaturan', 'Pengaturan', 'settings']],
-  student: [['dash', 'Dashboard', 'home'], ['profil', 'Profil Kelas', 'school'], ['struktur', 'Struktur Kelas', 'network'], ['jadwal', 'Jadwal Pelajaran & Piket', 'calendar'], ['galeri', 'Galeri', 'image'], ['summary', 'Summary Book', 'bookcheck'], ['asas', 'Menu ASAS', 'graduation-cap'], ['bta', 'BTA', 'book'], ['kas', 'Kas Kelas', 'wallet'], ['izin', 'Permission to Carry a Cell Phone', 'phone']],
+  admin: [['akun', 'Manajemen Akun', 'key'], ['summary_mass', 'Input Summary Book Massal', 'bookcheck'], ['asas', 'Menu ASAS', 'graduation-cap'], ['galeri', 'Galeri', 'image'], ['pengumuman', 'Pengumuman', 'megaphone'], ['pengaturan', 'Pengaturan', 'settings'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator']],
+  student: [['dash', 'Dashboard', 'home'], ['profil', 'Profil Kelas', 'school'], ['struktur', 'Struktur Kelas', 'network'], ['jadwal', 'Jadwal Pelajaran & Piket', 'calendar'], ['galeri', 'Galeri', 'image'], ['summary', 'Summary Book', 'bookcheck'], ['asas', 'Menu ASAS', 'graduation-cap'], ['bta', 'BTA', 'book'], ['kas', 'Kas Kelas', 'wallet'], ['izin', 'Permission to Carry a Cell Phone', 'phone'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator']],
   teacher: [['dash', 'Dashboard', 'home'], ['siswa', 'Data Siswa', 'users'], ['profil', 'Profil Kelas', 'school'], ['struktur', 'Struktur Kelas', 'network'], ['jadwal', 'Jadwal Pelajaran & Piket', 'calendar'], ['galeri', 'Galeri', 'image'], ['summary', 'Summary Book', 'bookcheck'], ['asas', 'Menu ASAS', 'graduation-cap'], ['bta', 'BTA', 'book'], ['kas', 'Kas Kelas', 'wallet'], ['izin', 'Permission to Carry a Cell Phone', 'phone'], ['pengumuman', 'Pengumuman', 'megaphone'], ['pengaturan', 'Pengaturan', 'settings']],
 };
 function shell(inner) {
@@ -969,7 +979,64 @@ function pPengaturan() {
       <p class="tip" style="margin-top:14px">Untuk perubahan data akun atau bantuan pengaturan password, hubungi Pengelola kelas.</p>
     </section>`;
 }
-const pages = { summary_mass: pSummaryMass, dash: pDash, profil: pProfil, struktur: pStruktur, jadwal: pJadwal, galeri: pGaleri, album: pAlbum, summary: pSummary, asas: pAsas, bta: pBta, kas: pKas, izin: pIzin, siswa: pSiswa, pengumuman: pPengumuman, pengaturan: pPengaturan, akun: pAkun };
+
+/* ---------- NURIX CALCULATOR ---------- */
+const CALC = { expr: '', result: '0', error: '', degrees: true, history: [] };
+function calcEvaluate(source, degrees) {
+  const tokens = source.match(/\s*(?:(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?|[a-zA-Z]+|[+*/^()%!,\-])\s*/gy) || [];
+  if (tokens.join('').replace(/\s/g, '') !== source.replace(/\s/g, '')) throw new Error('Ekspresi tidak dikenali');
+  let pos = 0;
+  const peek = () => tokens[pos] ? tokens[pos].trim() : '';
+  const take = () => tokens[pos++] ? tokens[pos - 1].trim() : '';
+  const factorial = (n) => { if (!Number.isInteger(n) || n < 0 || n > 170) throw new Error('Faktorial hanya untuk bilangan bulat 0–170'); let v=1; for(let i=2;i<=n;i++)v*=i; return v; };
+  function primary() {
+    const t = take();
+    if (!t) throw new Error('Ekspresi belum lengkap');
+    if (t === '(') { const v=add(); if(take()!==')') throw new Error('Kurung belum ditutup'); return v; }
+    if (/^(?:\d|\.)/.test(t)) return Number(t);
+    if (/^[a-zA-Z]+$/.test(t)) {
+      const name=t.toLowerCase();
+      if (name==='pi') return Math.PI;
+      if (name==='e') return Math.E;
+      if (peek()==='(') {
+        take(); const x=add(); if(take()!==')') throw new Error('Kurung fungsi belum ditutup');
+        const a=degrees ? x*Math.PI/180 : x;
+        const funcs={sin:Math.sin,cos:Math.cos,tan:Math.tan,sqrt:Math.sqrt,log:Math.log10,ln:Math.log,abs:Math.abs,asin:Math.asin,acos:Math.acos,atan:Math.atan,exp:Math.exp};
+        if(!funcs[name]) throw new Error('Fungsi tidak dikenal: '+name);
+        if(name==='sqrt' && x<0) throw new Error('Akar bilangan negatif tidak real');
+        if((name==='log'||name==='ln') && x<=0) throw new Error('Log hanya untuk bilangan positif');
+        if(name==='tan' && Math.abs(Math.cos(a))<1e-12) throw new Error('Nilai tan tidak terdefinisi');
+        const out=funcs[name](['asin','acos','atan'].includes(name)?x:a);
+        return ['asin','acos','atan'].includes(name) && degrees ? out*180/Math.PI : out;
+      }
+      throw new Error('Gunakan fungsi dengan tanda kurung');
+    }
+    throw new Error('Ekspresi tidak valid');
+  }
+  function power(){let v=primary();if(peek()==='^'){take();v=Math.pow(v,unary());}return v;}
+  function postfix(){let v=power();while(peek()==='!'||peek()==='%'){const op=take();v=op==='!'?factorial(v):v/100;}return v;}
+  function unary(){if(peek()==='+'){take();return unary();}if(peek()==='-'){take();return -unary();}return postfix();}
+  function mul(){let v=unary();while(peek()==='*'||peek()==='/'){const op=take(),b=unary();if(op==='/'&&b===0)throw new Error('Tidak bisa membagi dengan nol');v=op==='*'?v*b:v/b;}return v;}
+  function add(){let v=mul();while(peek()==='+'||peek()==='-'){const op=take(),b=mul();v=op==='+'?v+b:v-b;}return v;}
+  const value=add();if(pos<tokens.length)throw new Error('Periksa operator atau tanda kurung');
+  if(!Number.isFinite(value))throw new Error('Hasil di luar batas angka');
+  return value;
+}
+const calcFmt = (n) => Number(n.toPrecision(12)).toLocaleString('id-ID',{maximumFractionDigits:10});
+function pCalculator() {
+  const keys = [['DEG','mode'],['sin(','fn'],['cos(','fn'],['tan(','fn'],['√(','fn'],['AC','danger'],['DEL','danger'],['(','fn'],[')','fn'],['÷','op'],['7',''],['8',''],['9',''],['×','op'],['π','fn'],['4',''],['5',''],['6',''],['−','op'],['e','fn'],['1',''],['2',''],['3',''],['+','op'],['x²','fn'],['0','wide'],['.',''],['%','fn'],['^','op'],['=','eq'],['log(','fn'],['ln(','fn'],['abs(','fn'],['!','fn'],['±','fn']];
+  let html = hd('NURIX CALCULATOR', 'Kalkulator ilmiah untuk membantu perhitungan matematika IX C.');
+  html += '<div class="calc-wrap"><section class="card pad"><div class="calc-screen" aria-live="polite"><div class="calc-expression">'+esc(CALC.expr||'Masukkan perhitungan')+'</div><div class="calc-result">'+esc(CALC.result)+'</div></div>';
+  html += '<div class="calc-tools"><span class="mut" style="font-size:12px">Mode sudut: <b>'+(CALC.degrees?'Derajat (DEG)':'Radian (RAD)')+'</b></span><button class="btn sec sm" data-act="calcHistoryClear">Hapus riwayat</button></div>';
+  html += '<div class="calc-grid">'+keys.map(([k,cl])=>'<button type="button" class="calc-key '+cl+'" data-act="calcKey" data-key="'+esc(k)+'">'+(k==='√('? '√' : k)+'</button>').join('')+'</div>';
+  if(CALC.error) html += '<p class="tip" style="margin-top:12px;color:var(--bad)">'+esc(CALC.error)+'</p>';
+  html += '</section><section class="card pad" style="margin-top:14px"><h2>'+ic('history')+'Riwayat perhitungan</h2>';
+  html += CALC.history.length ? '<div class="calc-history">'+CALC.history.map((h,i)=>'<button type="button" class="calc-history-item" data-act="calcRecall" data-id="'+i+'"><small>'+esc(h.expr)+'</small><b>= '+esc(h.result)+'</b></button>').join('')+'</div>' : '<p class="mut">Belum ada riwayat perhitungan.</p>';
+  html += '</section><p class="mut" style="font-size:11px;margin:10px 2px">sin, cos, dan tan mengikuti mode DEG atau RAD. Gunakan tanda kurung untuk mengatur urutan operasi.</p></div>';
+  return html;
+}
+
+const pages = { summary_mass: pSummaryMass, dash: pDash, profil: pProfil, struktur: pStruktur, jadwal: pJadwal, galeri: pGaleri, album: pAlbum, summary: pSummary, asas: pAsas, bta: pBta, kas: pKas, izin: pIzin, kalkulator: pCalculator, siswa: pSiswa, pengumuman: pPengumuman, pengaturan: pPengaturan, akun: pAkun };
 
 function render() {
   const app = $('#app'); document.body.classList.toggle('isapp', !!U);
@@ -991,6 +1058,24 @@ const re = () => { render(); };
 /* ---------- aksi ---------- */
 const sel = (n) => `<option>${n}</option>`;
 const A = {
+
+  calcKey(d) {
+    const k=d.key||'';
+    if(k==='DEG'||k==='RAD'){CALC.degrees=!CALC.degrees;re();return;}
+    if(k==='AC'){CALC.expr='';CALC.result='0';CALC.error='';re();return;}
+    if(k==='DEL'){CALC.expr=CALC.expr.slice(0,-1);CALC.error='';re();return;}
+    if(k==='='){
+      try{const n=calcEvaluate(CALC.expr.replace(/÷/g,'/').replace(/×/g,'*').replace(/−/g,'-').replace(/√\(/g,'sqrt('),CALC.degrees);const out=calcFmt(n);CALC.result=out;CALC.error='';if(CALC.expr)CALC.history.unshift({expr:CALC.expr,result:out});CALC.history=CALC.history.slice(0,12);}
+      catch(e){CALC.error=e.message||'Perhitungan tidak dapat dilakukan.';}
+      re();return;
+    }
+    if(k==='±')CALC.expr=CALC.expr?'-('+CALC.expr+')':'-';
+    else if(k==='x²')CALC.expr+='^2';
+    else CALC.expr+=k;
+    CALC.error='';re();
+  },
+  calcHistoryClear(){CALC.history=[];re();},
+  calcRecall(d){const h=CALC.history[+d.id];if(h){CALC.expr=h.expr;CALC.result=h.result;CALC.error='';re();}},
   nav() { F._drawer = false; },
   drawer() { F._drawer = !F._drawer; $('#shell').classList.toggle('open', F._drawer); },
   logout() { endSession('Anda telah keluar.'); },
