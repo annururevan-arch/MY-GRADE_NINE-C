@@ -559,7 +559,7 @@ function pDash() {
   if (isT() && SB && U && PHONE.uid !== U.id && !PHONE.loading && !PHONE.error) phoneLoad();
   if (SB && U && KASDB.uid !== U.id && !KASDB.loading) kasLoad();
   if (!isT()) {
-    const iz = S.izin.find((x) => x.sid === U.sid && x.d === t), bt = S.bta.filter((x) => x.sid === U.sid).sort((a, b) => b.d.localeCompare(a.d));
+    const iz = S.izin.find((x) => x.sid === U.sid && x.d === t), bt = [];
     return `<div class="dashhead"><img class="dash-logo" src="${CLASS_LOGO}" alt="Logo IX C Champions"><div><p class="mut">${greet()},</p><h1 style="font-size:28px;font-weight:800;color:var(--navy);letter-spacing:-.02em">${esc(U.name)}</h1><p class="mut">IX C Champions · ${esc(S.profil.school)}</p></div></div>
     ${iz ? '' : `<a class="note n-warn" href="#/izin" style="display:flex;justify-content:space-between;gap:10px"><span>Kamu belum mengisi <b>Permission to Carry a Cell Phone</b> hari ini. Pengisian wajib untuk semua siswa.</span><b>Isi sekarang</b></a>`}
     <div class="grid g2">${todayPanel()}${isB() ? kasCard() : ''}
@@ -570,7 +570,7 @@ function pDash() {
   }
   const pend = (PHONE.rows || []).filter((x) => x.st === 'pending'), un = act().filter((s) => !S.izin.some((x) => x.sid === s.id && x.d === t)).length;
   const kasRows = KASDB.rows || [], inc = kasRows.filter((k) => k.type === 'income').reduce((a, k) => a + k.amt, 0), ex = kasRows.filter((k) => k.type === 'expense').reduce((a, k) => a + k.amt, 0), kasBalance = KASDB.rows ? rp(inc - ex) : (KASDB.error ? 'Gagal memuat' : 'Memuat…');
-  const bta7 = new Set(S.bta.filter((b) => b.d >= ago(6)).map((b) => b.sid)).size;
+  const bta7 = BTA.daily.filter((b) => b.activity_date >= ago(6)).length;
   return `<div style="margin-bottom:18px"><p class="mut">Dashboard Wali Kelas</p><h1 style="font-size:28px;font-weight:800;color:var(--navy);letter-spacing:-.02em">${esc(U.name)}</h1></div>
   <div class="grid g3 g5" style="margin-bottom:14px">${stat('users', 'Total siswa', act().length, 'Siswa aktif', '#/siswa')}${sumDashStat()}${stat('book', 'BTA 7 hari', bta7, 'Siswa tercatat', '#/bta')}${stat('phone', 'Belum isi izin HP', un, 'Hari ini', '#/izin')}${stat('wallet', 'Saldo kas', kasBalance, KASDB.rows ? ('Masuk ' + rp(inc)) : 'Data kas dari Supabase', '#/kas')}</div>
   <div class="grid g2"><section class="card pad span2"><div style="display:flex;justify-content:space-between"><h2>${ic('phone')}Permohonan izin HP terbaru (Pending)</h2><a href="#/izin" style="font-size:12px;font-weight:700;color:var(--soft)">Tinjau</a></div>
@@ -688,17 +688,159 @@ L.summarySim = () => {
   const rows = act().map((s) => [s, S.sum[s.id] || (S.sum[s.id] = { st: 'not_submitted', d: null, note: '', h: [] })]).filter(([s, r]) => (!q || s.name.toLowerCase().includes(q)) && (!st || r.st === st));
   return rows.length ? tbl(['Nama', 'Status', 'Tanggal', 'Catatan', 'Aksi'], rows.map(([s, r]) => `<tr><td><b>${esc(s.name)}</b></td><td>${sb(r.st)}</td><td>${fd(r.d)}</td><td class="mut">${esc(r.note) || '—'}</td><td class="act">${r.st === 'not_submitted' ? `<button class="btn ok sm" data-act="sbmark" data-id="${s.id}">Tandai terkumpul</button>` : ''}<button class="ib" data-act="sbedit" data-id="${s.id}" aria-label="Ubah">${ic('pencil')}</button><button class="ib" data-act="sbhist" data-id="${s.id}" aria-label="Riwayat">${ic('history')}</button></td></tr>`).join('')) : emp('Tidak ada data', 'Ubah pencarian atau filter.');
 };
+const BTA = { daily: [], exams: [], loading: false, saving: false, error: '', uid: null };
+const BTA_EXAMS = [
+  ['salat_wajib','Ujian Salat Wajib'],
+  ['salat_jenazah','Ujian Salat Jenazah'],
+  ['wudhu','Ujian Wudu'],
+  ['tayamum','Ujian Tayamum'],
+  ['quran_reading','Ujian Membaca Al-Qur’an'],
+  ['hafalan_al_ala','Hafalan Surah Al-A’la'],
+  ['hafalan_spin','Surat Spin (surah acak)']
+];
+const btaExamName = (k) => BTA_EXAMS.find(x => x[0] === k)?.[1] || k;
+async function btaLoad(force = false) {
+  if (!SB || !U || BTA.loading || (BTA.uid === U.id && !force)) return;
+  BTA.loading = true; BTA.error = '';
+  try {
+    const [d, e] = await Promise.all([
+      SB.from('bta_daily_records').select('*').order('activity_date', {ascending:false}).order('created_at', {ascending:false}),
+      SB.from('bta_exam_records').select('*').order('exam_date', {ascending:false}).order('created_at', {ascending:false})
+    ]);
+    if (d.error) throw d.error;
+    if (e.error) throw e.error;
+    BTA.daily = d.data || [];
+    BTA.exams = e.data || [];
+    BTA.uid = U.id;
+  } catch (err) {
+    console.error('BTA load:', err);
+    BTA.error = err.message || 'Data BTA gagal dimuat.';
+  } finally {
+    BTA.loading = false;
+    if (U && cur === 'bta') re();
+  }
+}
+async function btaDailySave(student, values) {
+  if (!isT() || !SB || !student) return deny();
+  BTA.saving = true;
+  try {
+    const payload = {
+      student_no: Number(student.no), activity_date: values.date,
+      duha_done: values.duha, quran_reading_done: values.quran,
+      memorization_done: values.memorization,
+      quran_surah: values.quranSurah || null,
+      quran_last_ayah: values.ayah ? Number(values.ayah) : null,
+      memorization_surah: values.memSurah || null,
+      teacher_note: values.note || null
+    };
+    const { error } = await SB.from('bta_daily_records').upsert(payload, {onConflict:'student_no,activity_date'});
+    if (error) throw error;
+    toast('Catatan kegiatan harian tersimpan.');
+    await btaLoad(true);
+  } catch (err) {
+    console.error('BTA save:', err);
+    toast('Gagal menyimpan BTA: ' + (err.message || 'Periksa koneksi dan izin database.'), 'err');
+  } finally { BTA.saving = false; }
+}
+async function btaExamSave(student, values) {
+  if (!isT() || !SB || !student) return deny();
+  try {
+    const payload = {
+      student_no: Number(student.no), exam_type: values.type, exam_date: values.date,
+      completed: values.completed, spin_surah: values.spinSurah || null,
+      teacher_note: values.note || null
+    };
+    const { error } = await SB.from('bta_exam_records').upsert(payload, {onConflict:'student_no,exam_type,exam_date'});
+    if (error) throw error;
+    toast('Status ujian BTA tersimpan.');
+    await btaLoad(true);
+  } catch (err) {
+    console.error('BTA exam save:', err);
+    toast('Gagal menyimpan ujian: ' + (err.message || 'Periksa koneksi dan izin database.'), 'err');
+  }
+}
+function btaDailyForm(student, record) {
+  if (!isT() || !student) return deny();
+  const r = record || {};
+  const cb = (name, label, checked) => '<label style="display:flex;align-items:center;gap:9px;padding:9px 0"><input type="checkbox" name="' + name + '" ' + (checked ? 'checked' : '') + ' style="width:19px;height:19px;min-height:0"><span>' + label + '</span></label>';
+  const body = '<p class="mut" style="margin-bottom:10px">' + esc(student.name) + ' · No. ' + esc(student.no) + '</p>' +
+    fld('Tanggal kegiatan','date',{type:'date',v:r.activity_date || ymd(),req:true}) +
+    cb('duha','Salat Duha',!!r.duha_done) +
+    cb('quran','Membaca Al-Qur’an',!!r.quran_reading_done) +
+    cb('memorization','Hafalan surah',!!r.memorization_done) +
+    fld('Surah yang dibaca','quranSurah',{v:r.quran_surah || '',max:60}) +
+    fld('Ayat terakhir','ayah',{type:'number',v:r.quran_last_ayah || '',min:1}) +
+    fld('Surah hafalan','memSurah',{v:r.memorization_surah || '',max:60}) +
+    fld('Catatan wali kelas','note',{v:r.teacher_note || '',rows:2,max:500});
+  modal('Catatan BTA Harian',body,(form) => {
+    const ayah = form.get('ayah');
+    if (ayah && Number(ayah) < 1) return 'Ayat terakhir minimal 1.';
+    btaDailySave(student,{date:form.get('date'),duha:form.has('duha'),quran:form.has('quran'),memorization:form.has('memorization'),quranSurah:form.get('quranSurah').trim(),ayah,quranLastAyah:ayah,memSurah:form.get('memSurah').trim(),note:form.get('note').trim()});
+  });
+}
+function btaExamForm(student, examType) {
+  if (!isT() || !student) return deny();
+  const existing = BTA.exams.find(x => x.student_no === Number(student.no) && x.exam_type === examType && x.exam_date === ymd()) || {};
+  let randomSurah = existing.spin_surah || (examType === 'hafalan_spin' && SURAH.length ? SURAH[Math.floor(Math.random()*SURAH.length)] : '');
+  const body = '<p class="mut" style="margin-bottom:10px">' + esc(student.name) + ' · ' + esc(btaExamName(examType)) + '</p>' +
+    fld('Tanggal ujian','date',{type:'date',v:existing.exam_date || ymd(),req:true}) +
+    '<label style="display:flex;align-items:center;gap:9px;padding:12px 0"><input type="checkbox" name="completed" ' + (existing.completed ? 'checked' : '') + ' style="width:19px;height:19px;min-height:0"><span>Sudah mengikuti ujian</span></label>' +
+    (examType === 'hafalan_spin' ? '<div class="card pad" style="margin:8px 0"><b>Surah hasil undian</b><p id="btaSpinResult" style="margin:8px 0;color:var(--navy);font-weight:800">' + esc(randomSurah) + '</p><button type="button" class="btn sec sm" id="btaSpin">Acak surah</button><input type="hidden" name="spinSurah" id="btaSpinValue" value="' + esc(randomSurah) + '"></div>' : '') +
+    fld('Catatan guru','note',{v:existing.teacher_note || '',rows:2,max:500});
+  const el = modal(btaExamName(examType),body,(form) => {
+    btaExamSave(student,{type:examType,date:form.get('date'),completed:form.has('completed'),spinSurah:form.get('spinSurah') || '',note:form.get('note').trim()});
+  });
+  const spin = el.querySelector('#btaSpin');
+  if (spin) spin.addEventListener('click',() => {
+    randomSurah = SURAH[Math.floor(Math.random()*SURAH.length)];
+    el.querySelector('#btaSpinResult').textContent = randomSurah;
+    el.querySelector('#btaSpinValue').value = randomSurah;
+  });
+}
 function pBta() {
   const t = isT();
-  const rec = t ? act().map((s) => { const l = S.bta.filter((b) => b.sid === s.id).sort((a, b) => b.d.localeCompare(a.d)); return `<tr><td><b>${esc(s.name)}</b></td><td>${l.length}</td><td>${l[0] ? fd(l[0].d) : '—'}</td><td class="mut">${l[0] ? esc(l[0].surah) + ' · ayat ' + l[0].ayah : 'Belum ada catatan'}</td></tr>`; }).join('') : '';
-  return hd("BTA (Baca Tulis Al-Qur'an)", "Pembiasaan sebelum pembelajaran, 07.00–08.00 WIB: salat duha dan membaca Al-Qur'an. Halaman ini mendokumentasikan perkembangan bacaan.", t ? `<button class="btn pri" data-act="btaadd">${ic('plus')}Catat Progres</button>` : '') +
-    `<div class="card pad fb">${t ? fin('q', 'Cari nama', { ph: 'Nama siswa' }) : ''}${fin('from', 'Dari tanggal', { type: 'date' })}${fin('to', 'Sampai tanggal', { type: 'date' })}</div>${list('bta')}` +
-    (t ? `<h2 style="font-size:18px;color:var(--navy);margin:22px 0 10px">Rekap perkembangan per siswa</h2><div class="card" style="overflow:hidden">${tbl(['Siswa', 'Jumlah catatan', 'Terakhir', 'Posisi bacaan terakhir'], rec)}</div>` : '');
+  if (!SB) return hd('BTA · Baca Tulis Al-Qur’an','Koneksi Supabase belum tersedia.') + '<div class="card pad">Fitur BTA memerlukan koneksi Supabase.</div>';
+  if (BTA.loading && BTA.uid !== U.id) return hd('BTA · Baca Tulis Al-Qur’an','Memuat data BTA…') + '<div class="card pad">Sedang mengambil data dari Supabase…</div>';
+  const daily = BTA.daily.filter(x => t || (U.sid && x.student_no === Number(stu(U.sid)?.no)));
+  const exams = BTA.exams.filter(x => t || (U.sid && x.student_no === Number(stu(U.sid)?.no)));
+  const students = t ? act() : (stu(U.sid) ? [stu(U.sid)] : []);
+  const date = F.btaDate || ymd();
+  const dailyRows = students.map(st => {
+    const r = daily.find(x => x.student_no === Number(st.no) && x.activity_date === date);
+    const mark = v => v ? '<span style="color:#16834a;font-weight:700">✓</span>' : '<span class="mut">—</span>';
+    return '<tr><td><b>' + esc(st.name) + '</b></td><td>' + mark(r?.duha_done) + '</td><td>' + mark(r?.quran_reading_done) + '</td><td>' + mark(r?.memorization_done) + '</td>' +
+      (t ? '<td><button class="btn sec sm" data-act="btadaily" data-id="' + st.id + '">Catat</button></td>' : '') + '</tr>';
+  }).join('');
+  const examRows = students.map(st => {
+    const cells = BTA_EXAMS.map(([key,label]) => {
+      const r = exams.find(x => x.student_no === Number(st.no) && x.exam_type === key);
+      return '<td style="text-align:center">' + (r?.completed ? '<span style="color:#16834a;font-weight:700">Selesai</span>' : '<span class="mut">Belum</span>') +
+        (r?.exam_date ? '<small class="mut" style="display:block">' + fd(r.exam_date) + '</small>' : '') +
+        (t ? '<button class="btn sec sm" style="margin-top:5px" data-act="btaexam" data-id="' + st.id + '" data-type="' + key + '">Atur</button>' : '') + '</td>';
+    }).join('');
+    return '<tr><td><b>' + esc(st.name) + '</b></td>' + cells + '</tr>';
+  }).join('');
+  const historyRows = daily.filter(x => !F.from || x.activity_date >= F.from).filter(x => !F.to || x.activity_date <= F.to)
+    .sort((a,b) => b.activity_date.localeCompare(a.activity_date)).map(x => {
+      const st = S.students.find(z => Number(z.no) === Number(x.student_no));
+      return '<tr><td>' + fd(x.activity_date) + '</td>' + (t ? '<td>' + esc(st?.name || ('No. '+x.student_no)) + '</td>' : '') +
+        '<td>' + (x.duha_done ? 'Duha · ' : '') + (x.quran_reading_done ? 'Baca Al-Qur’an · ' : '') + (x.memorization_done ? 'Hafalan' : '') + '</td>' +
+        '<td>' + esc([x.quran_surah,x.quran_last_ayah ? 'Ayat '+x.quran_last_ayah : '',x.memorization_surah].filter(Boolean).join(' · ')) + '</td><td>' + esc(x.teacher_note || '—') + '</td></tr>';
+    }).join('');
+  const examHistory = exams.slice().sort((a,b) => b.exam_date.localeCompare(a.exam_date)).map(x => {
+    const st = S.students.find(z => Number(z.no) === Number(x.student_no));
+    return '<tr><td>' + fd(x.exam_date) + '</td>' + (t ? '<td>' + esc(st?.name || ('No. '+x.student_no)) + '</td>' : '') +
+      '<td>' + esc(btaExamName(x.exam_type)) + '</td><td>' + (x.completed ? 'Sudah mengikuti' : 'Belum') + '</td><td>' + esc(x.spin_surah || '—') + '</td><td>' + esc(x.teacher_note || '—') + '</td></tr>';
+  }).join('');
+  const header = hd('BTA · Baca Tulis Al-Qur’an','Kegiatan harian: salat Duha, membaca Al-Qur’an, dan hafalan surah. Semua catatan tersimpan di Supabase.',t ? '<button class="btn sec" data-act="btareload">Muat ulang</button>' : '');
+  return header + (BTA.error ? '<div class="note n-warn">Gagal memuat data: ' + esc(BTA.error) + '</div>' : '') +
+    '<section class="card pad" style="margin-bottom:14px"><h2 style="margin:0 0 10px">Kegiatan harian · ' + fd(date) + '</h2>' +
+    (t ? '<label class="lb">Tanggal kegiatan</label><input type="date" data-f="btaDate" value="' + esc(date) + '" style="max-width:220px">' : '') +
+    '<div style="overflow:auto;margin-top:10px"><table class="tbl"><thead><tr><th>Siswa</th><th>Duha</th><th>Baca Al-Qur’an</th><th>Hafalan</th>' + (t ? '<th>Aksi</th>' : '') + '</tr></thead><tbody>' + (dailyRows || '<tr><td colspan="5">Belum ada siswa yang terhubung dengan akun ini.</td></tr>') + '</tbody></table></div></section>' +
+    '<section class="card pad" style="margin-bottom:14px"><h2 style="margin:0 0 10px">Ujian BTA / ASAS</h2><div style="overflow:auto"><table class="tbl"><thead><tr><th>Siswa</th>' + BTA_EXAMS.map(x => '<th>' + x[1] + '</th>').join('') + '</tr></thead><tbody>' + (examRows || '<tr><td colspan="8">Belum ada data siswa.</td></tr>') + '</tbody></table></div></section>' +
+    '<section class="card pad" style="margin-bottom:14px"><h2 style="margin:0 0 10px">Riwayat kegiatan harian</h2><div class="fb">' + fin('from','Dari tanggal',{type:'date'}) + fin('to','Sampai tanggal',{type:'date'}) + '</div><div style="overflow:auto"><table class="tbl"><thead><tr><th>Tanggal</th>' + (t ? '<th>Siswa</th>' : '') + '<th>Kegiatan</th><th>Progres bacaan / hafalan</th><th>Catatan</th></tr></thead><tbody>' + (historyRows || '<tr><td colspan="5">Belum ada riwayat.</td></tr>') + '</tbody></table></div></section>' +
+    '<section class="card pad"><h2 style="margin:0 0 10px">Riwayat ujian</h2><div style="overflow:auto"><table class="tbl"><thead><tr><th>Tanggal</th>' + (t ? '<th>Siswa</th>' : '') + '<th>Jenis ujian</th><th>Status</th><th>Surah Spin</th><th>Catatan</th></tr></thead><tbody>' + (examHistory || '<tr><td colspan="6">Belum ada riwayat ujian.</td></tr>') + '</tbody></table></div></section>';
 }
-L.bta = () => {
-  const t = isT(), q = (F.q || '').toLowerCase(), rows = S.bta.filter((b) => (t || b.sid === U.sid) && (!q || (stu(b.sid)?.name || '').toLowerCase().includes(q)) && (!F.from || b.d >= F.from) && (!F.to || b.d <= F.to)).sort((a, b) => b.d.localeCompare(a.d) || b.id - a.id);
-  return rows.length ? tbl(['Tanggal', t ? 'Siswa' : '', 'Surah & ayat', 'Progres', 'Catatan wali kelas', t ? 'Aksi' : ''].filter((x) => x !== ''), rows.map((b) => `<tr><td style="white-space:nowrap">${fd(b.d)}</td>${t ? `<td><b>${esc(stu(b.sid)?.name)}</b></td>` : ''}<td>${esc(b.surah)}${b.ayah ? ` <span class="mut">· ayat ${b.ayah}</span>` : ''}</td><td class="mut">${esc(b.prog) || '—'}</td><td class="mut">${esc(b.note) || '—'}</td>${t ? `<td class="act"><button class="ib" data-act="btaedit" data-id="${b.id}" aria-label="Ubah">${ic('pencil')}</button><button class="ib d" data-act="btadel" data-id="${b.id}" aria-label="Hapus">${ic('trash')}</button></td>` : ''}</tr>`).join('')) : emp('Belum ada catatan BTA', 'Catatan akan tampil di sini setelah dicatat wali kelas.');
-};
 const KASDB = { rows: null, loading: false, error: '', uid: null };
 async function kasLoad(force = false) {
   if (!SB || !U || KASDB.loading || (KASDB.rows && !force && KASDB.uid === U.id)) return;
@@ -1051,6 +1193,7 @@ function render() {
   app.innerHTML = shell(pages[p]());
   /* Saat guru membuka halaman Izin HP, selalu sinkronkan ulang data dari Supabase agar tanggal/status terbaru tidak tertahan di cache. */
   if (changed && p === 'izin' && isT() && SB && U) phoneLoad(true);
+  if (changed && p === 'bta' && SB && U) btaLoad(true);
   if (changed) window.scrollTo(0, 0);
 }
 const re = () => { render(); };
@@ -1101,9 +1244,10 @@ const A = {
   sbmark(d) { sbSet(d.id, 'submitted', ymd(), null); },
   sbedit(d) { const r = S.sum[d.id]; modal('Summary Book · ' + stu(d.id).name, fld('Status', 'st', { v: r.st, opts: [['submitted', 'Submitted'], ['not_submitted', 'Not Submitted']] }) + fld('Tanggal pengumpulan', 'd', { type: 'date', v: r.d || '', hint: 'Kosong = hari ini (jika Submitted).' }) + fld('Catatan', 'note', { v: r.note, rows: 3 }), (f) => { sbSet(d.id, f.get('st'), f.get('d') || ymd(), f.get('note').trim()); }); },
   sbhist(d) { modal('Riwayat · ' + stu(d.id).name, histHtml(S.sum[d.id].h), null); },
-  /* bta */
-  btaadd() { btaForm(); }, btaedit(d) { btaForm(S.bta.find((x) => x.id === +d.id)); },
-  btadel(d) { confirmBox('Hapus catatan?', 'Catatan BTA akan dihapus.', () => { S.bta = S.bta.filter((x) => x.id !== +d.id); logA('Guru menghapus catatan BTA'); re(); toast('Catatan BTA dihapus.'); }); },
+  /* BTA tersimpan di Supabase; riwayat tidak dihapus */
+  btadaily(d) { const st = stu(d.id); const r = BTA.daily.find(x => x.student_no === Number(st?.no) && x.activity_date === (F.btaDate || ymd())); btaDailyForm(st,r); },
+  btaexam(d) { btaExamForm(stu(d.id),d.type); },
+  btareload() { BTA.uid = null; BTA.error = ''; btaLoad(true); },
   /* kas */
   kasadd() { kasForm(); }, kasedit(d) { kasForm((KASDB.rows || []).find(x => String(x.id) === String(d.id))); },
   kasdel(d) { const k = (KASDB.rows || []).find(x => String(x.id) === String(d.id)); if (!k) return; confirmBox('Hapus transaksi?', `${k.desc} (${rp(k.amt)}) akan dihapus dan saldo berubah.`, () => kasDeleteDb(k)); }, kasreload() { KASDB.error=''; kasLoad(true); },
