@@ -1184,28 +1184,40 @@ function pNurixAI() {
   return hd('NURIX.AI SUMMARY BOOK', 'Asisten belajar untuk membantu seluruh siswa IX C menyusun Summary Book.') + `
   <section class="card pad" style="margin-bottom:14px">
     <div class="ac" style="justify-content:space-between;gap:12px;flex-wrap:wrap">
-      <div class="ac">${ic('sparkles')}<b>NURIX.AI</b></div>
-      <span class="pill">IX C EDITION</span>
+      <div class="ac">${ic('sparkles')}<b>NURIX.AI</b></div><span class="pill">IX C EDITION</span>
     </div>
     <h3 style="margin:14px 0 6px">Belajar, pahami, lalu rangkum.</h3>
-    <p class="mut">NURIX.AI dirancang untuk membantu memahami materi dan menyusun rangkuman dengan bahasamu sendiri.</p>
-    <div class="grid g2" style="margin-top:14px">
-      <div class="card pad"><div class="ac">${ic('image')}<b>Rangkuman dari foto</b></div><p class="mut" style="font-size:13px">Unggah foto halaman buku atau catatan untuk dibaca dan dirangkum.</p></div>
-      <div class="card pad"><div class="ac">${ic('file-text')}<b>Rangkuman dari teks</b></div><p class="mut" style="font-size:13px">Tempel materi atau catatan untuk dirapikan menjadi rangkuman.</p></div>
-      <div class="card pad"><div class="ac">${ic('lightbulb')}<b>Pemahaman materi</b></div><p class="mut" style="font-size:13px">Minta penjelasan istilah, ide utama, dan contoh yang mudah dipahami.</p></div>
-      <div class="card pad"><div class="ac">${ic('clipboard-check')}<b>Periksa hasil</b></div><p class="mut" style="font-size:13px">Tinjau kembali rangkuman sebelum digunakan dalam Summary Book.</p></div>
-    </div>
+    <p class="mut">Masukkan materi atau pilih foto halaman buku/catatan. Setelah layanan AI aktif, NURIX.AI akan membantu menyusun rangkuman yang bisa kamu periksa dan edit.</p>
   </section>
   <section class="card pad" style="margin-bottom:14px">
-    <div class="ac">${ic('images')}<b>Kuota foto harian</b></div>
-    <div style="font-size:28px;font-weight:800;margin:8px 0 2px">2 foto / hari</div>
-    <p class="mut" style="font-size:13px">Batas direncanakan per akun siswa dan direset setiap pukul 00.00 WIB. Penggunaan teks direncanakan bebas.</p>
-    <p class="tip">Penghitung kuota belum diaktifkan. Kuota baru akan berlaku setelah backend terpasang agar hitungannya aman dan konsisten di semua perangkat.</p>
+    <h3 style="margin:0 0 10px">1. Masukkan materi</h3>
+    <label class="lbl" for="nurix-text">Teks materi atau catatan</label>
+    <textarea id="nurix-text" data-f="nurixText" rows="7" placeholder="Tempel atau ketik materi pelajaran di sini..." style="width:100%;resize:vertical"></textarea>
+    <div style="margin:14px 0 8px"><label class="lbl" for="nurix-photo">Foto halaman buku / catatan</label></div>
+    <input id="nurix-photo" type="file" accept="image/*" capture="environment" style="max-width:100%">
+    <p id="nurix-file-label" class="mut" style="font-size:12px;margin:6px 0 0">Belum ada foto yang dipilih. Batas rencana: 2 foto per hari per akun.</p>
+    <div style="margin-top:16px">
+      <label class="lbl" for="nurix-style">2. Pilih gaya rangkuman</label>
+      <select id="nurix-style" data-f="nurixStyle" style="width:100%">
+        <option value="singkat" ${F.nurixStyle==='singkat'?'selected':''}>Singkat — inti materi</option>
+        <option value="lengkap" ${F.nurixStyle==='lengkap'?'selected':''}>Lengkap — penjelasan terstruktur</option>
+        <option value="poin" ${F.nurixStyle==='poin'?'selected':''}>Poin-poin — daftar mudah dicatat</option>
+      </select>
+    </div>
+    <button class="btn primary" data-act="nurixGenerate" style="width:100%;margin-top:16px">${ic('sparkles')} Buat rangkuman</button>
+    <p class="tip" style="margin-top:10px">Mesin AI dan pengiriman foto belum diaktifkan. Tombol ini belum mengirim data atau membuat rangkuman.</p>
+  </section>
+  <section class="card pad" style="margin-bottom:14px">
+    <div class="ac">${ic('file-check')}<b>3. Hasil rangkuman</b></div>
+    <p class="mut" style="font-size:13px">Area ini disiapkan agar hasil AI nantinya bisa diperiksa dan diedit sebelum disalin ke Summary Book.</p>
+    <textarea id="nurix-output" data-f="nurixOutput" rows="8" placeholder="Hasil rangkuman akan tampil di sini. Kamu juga bisa menulis atau mengedit catatan sendiri." style="width:100%;resize:vertical;margin-top:8px"></textarea>
+    <button class="btn" data-act="nurixCopy" style="width:100%;margin-top:10px">${ic('copy')} Salin hasil</button>
   </section>
   <section class="card pad">
-    <div class="ac">${ic('shield-check')}<b>Persiapan layanan AI</b></div>
-    <p class="mut" style="font-size:13px;margin-top:8px">Tampilan awal NURIX.AI sudah disiapkan. Fitur mengirim teks/foto dan menghasilkan rangkuman belum aktif karena perlu layanan AI, penyimpanan kuota harian, dan backend yang aman.</p>
-    <span class="pill">Tahap 1 · Tampilan menu</span>
+    <div class="ac">${ic('images')}<b>Kuota foto harian</b></div>
+    <div style="font-size:26px;font-weight:800;margin:8px 0 2px">2 foto / hari</div>
+    <p class="mut" style="font-size:13px">Rencana kuota per akun, direset pukul 00.00 WIB. Penggunaan teks direncanakan bebas.</p>
+    <p class="tip">Kuota belum berjalan. Penghitungan harus dilakukan melalui backend/database agar tidak bisa diakali dari perangkat.</p>
   </section>`;
 }
 
@@ -1250,6 +1262,18 @@ const A = {
   },
   calcHistoryClear(){CALC.history=[];re();},
   calcRecall(d){const h=CALC.history[+d.id];if(h){CALC.expr=h.expr;CALC.result=h.result;CALC.error='';re();}},
+  nurixGenerate() {
+    const textValue = (F.nurixText || '').trim();
+    const photo = $('#nurix-photo') && $('#nurix-photo').files && $('#nurix-photo').files[0];
+    if (!textValue && !photo) { toast('Masukkan teks atau pilih foto terlebih dahulu.', 'err'); return; }
+    toast('Layanan AI belum aktif. Materi dan foto belum dikirim.');
+  },
+  nurixCopy() {
+    const value = (F.nurixOutput || '').trim();
+    if (!value) { toast('Belum ada hasil untuk disalin.', 'err'); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(value).then(() => toast('Hasil berhasil disalin.')).catch(() => toast('Tidak dapat menyalin otomatis. Silakan salin manual.', 'err'));
+    else toast('Fitur salin tidak tersedia di browser ini. Silakan salin manual.', 'err');
+  },
   nav() { F._drawer = false; },
   drawer() { F._drawer = !F._drawer; $('#shell').classList.toggle('open', F._drawer); },
   logout() { endSession('Anda telah keluar.'); },
@@ -1543,6 +1567,10 @@ document.addEventListener('input', (e) => {
   if (cur === 'kas' || cur === 'summary') { /* ringkasan tidak bergantung filter */ }
 });
 document.addEventListener('change', (e) => {
+  if (e.target.id === 'nurix-photo') {
+    const label = $('#nurix-file-label');
+    if (label) label.textContent = e.target.files && e.target.files[0] ? 'Foto dipilih: ' + e.target.files[0].name + ' (belum diunggah)' : 'Belum ada foto yang dipilih. Batas rencana: 2 foto per hari per akun.';
+  }
   const k = e.target.dataset && e.target.dataset.f;
   if (k && e.target.type === 'date' && F[k] !== e.target.value) {
     F[k] = e.target.value;
