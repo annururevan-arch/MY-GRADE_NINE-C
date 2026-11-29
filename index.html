@@ -1224,10 +1224,10 @@ function pNurixAI() {
 }
 
 /* ---------- ASPIRASI KELAS ---------- */
-const ASP = { uid: null, rows: null, loading: false, err: '', busy: false };
+const ASP = { uid: null, rows: null, names: {}, loading: false, err: '', busy: false };
 const ASP_STATUS = ['Terkirim', 'Sedang ditinjau', 'Ditanggapi', 'Selesai'];
 const aspTeacher = () => !!U && isT();
-function aspReset() { Object.assign(ASP, { uid: U ? U.id : null, rows: null, loading: false, err: '', busy: false }); }
+function aspReset() { Object.assign(ASP, { uid: U ? U.id : null, rows: null, names: {}, loading: false, err: '', busy: false }); }
 function aspEnsure() {
   if (!U) return;
   if (ASP.uid !== U.id) aspReset();
@@ -1242,7 +1242,17 @@ async function aspLoad(force) {
   try {
     const q = await SB.from('class_aspirations').select('id,user_id,category,message,status,teacher_response,created_at,updated_at').order('created_at', { ascending: false });
     if (q.error) throw q.error;
-    if (ASP.uid === uid) ASP.rows = q.data || [];
+    if (ASP.uid === uid) {
+      ASP.rows = q.data || [];
+      ASP.names = {};
+      if (isT() && ASP.rows.length) {
+        const ids = [...new Set(ASP.rows.map((x) => x.user_id).filter(Boolean))];
+        if (ids.length) {
+          const p = await SB.from('profiles').select('id,full_name').in('id', ids);
+          if (!p.error) (p.data || []).forEach((x) => { ASP.names[x.id] = x.full_name || 'Siswa'; });
+        }
+      }
+    }
   } catch (e) {
     console.error('Aspirasi kelas:', e);
     if (ASP.uid === uid) ASP.err = 'Aspirasi belum dapat dimuat. Tabel dan kebijakan akses Supabase mungkin belum disiapkan.';
@@ -1276,7 +1286,7 @@ function pAspirasi() {
   if (ASP.err) content += `<section class="card pad"><div class="note lerr">${esc(ASP.err)} <button class="btn sec sm" data-act="aspReload">Coba lagi</button></div></section>`;
   if (!ASP.err && ASP.rows !== null) {
     content += ASP.rows.length ? ASP.rows.map((a) => {
-      const teacherOnly = teacher ? `<p class="mut" style="font-size:12px">ID pengirim: ${esc(a.user_id)} · Identitas akun dapat dicocokkan melalui Data Siswa.</p>
+      const teacherOnly = teacher ? `<p class="mut" style="font-size:12px">Dikirim oleh: <b>${esc(ASP.names[a.user_id] || 'Nama tidak tersedia')}</b></p>
         <label class="lb" for="asp-status-${esc(a.id)}">Status</label>
         <select id="asp-status-${esc(a.id)}" data-f="aspStatus_${esc(a.id)}" style="width:100%;margin-bottom:8px">${ASP_STATUS.map((x) => `<option value="${x}" ${a.status === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
         <label class="lb" for="asp-reply-${esc(a.id)}">Tanggapan guru</label>
