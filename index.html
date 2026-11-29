@@ -1349,7 +1349,7 @@ const A = {
     ASP.busy = true;
     try {
       if (!SB) throw new Error('Koneksi Supabase belum tersedia.');
-      const q = await SB.from('class_aspirations').insert({ user_id: U.id, category, message, status: 'Terkirim' }).select('id,user_id,category,message,status,teacher_response,created_at,updated_at').single();
+      const q = await SB.from('class_aspirations').insert({ user_id: U.id, category, message }).select('id,user_id,category,message,status,teacher_response,created_at,updated_at').single();
       if (q.error) throw q.error;
       ASP.rows = [q.data].concat(ASP.rows || []);
       F.aspMessage = '';
