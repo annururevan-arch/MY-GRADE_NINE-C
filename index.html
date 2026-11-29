@@ -545,8 +545,8 @@ function todayPanel() {
 /* ---------- navigasi & shell ---------- */
 const NAVS = {
   admin: [['akun', 'Manajemen Akun', 'key'], ['summary_mass', 'Input Summary Book Massal', 'bookcheck'], ['asas', 'Menu ASAS', 'graduation-cap'], ['galeri', 'Galeri', 'image'], ['pengumuman', 'Pengumuman', 'megaphone'], ['pengaturan', 'Pengaturan', 'settings'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator']],
-  student: [['dash', 'Dashboard', 'home'], ['aspirasi', 'Aspirasi Kelas', 'message-square-heart'], ['profil', 'Profil Kelas', 'school'], ['struktur', 'Struktur Kelas', 'network'], ['jadwal', 'Jadwal Pelajaran & Piket', 'calendar'], ['galeri', 'Galeri', 'image'], ['summary', 'Summary Book', 'bookcheck'], ['nurix_ai', 'NURIX.AI Summary Book', 'sparkles'], ['asas', 'Menu ASAS', 'graduation-cap'], ['bta', 'BTA', 'book'], ['kas', 'Kas Kelas', 'wallet'], ['izin', 'Permission to Carry a Cell Phone', 'phone'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator'], ['tabungan', 'Tabungan', 'piggy-bank'], ['uang_jajan', 'Uang Jajan', 'wallet'], ['tugas_pribadi', 'Tugas Saya', 'clipboard-list']],
-  teacher: [['dash', 'Dashboard', 'home'], ['aspirasi', 'Aspirasi Kelas', 'message-square-heart'], ['siswa', 'Data Siswa', 'users'], ['profil', 'Profil Kelas', 'school'], ['struktur', 'Struktur Kelas', 'network'], ['jadwal', 'Jadwal Pelajaran & Piket', 'calendar'], ['galeri', 'Galeri', 'image'], ['summary', 'Summary Book', 'bookcheck'], ['asas', 'Menu ASAS', 'graduation-cap'], ['bta', 'BTA', 'book'], ['kas', 'Kas Kelas', 'wallet'], ['izin', 'Permission to Carry a Cell Phone', 'phone'], ['pengumuman', 'Pengumuman', 'megaphone'], ['pengaturan', 'Pengaturan', 'settings'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator']],
+  student: [['dash', 'Dashboard', 'home'], ['aspirasi', 'Aspirasi Kelas', 'message-square-heart'], ['profil', 'Profil Kelas', 'school'], ['struktur', 'Struktur Kelas', 'network'], ['jadwal', 'Jadwal Pelajaran & Piket', 'calendar'], ['galeri', 'Galeri', 'image'], ['summary', 'Summary Book', 'bookcheck'], ['nurix_ai', 'NURIX.AI Summary Book', 'sparkles'], ['asas', 'Menu ASAS', 'graduation-cap'], ['bta', 'BTA', 'book'], ['kas', 'Kas Kelas', 'wallet'], ['izin', 'Permission to Carry a Cell Phone', 'phone'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator'], ['tabungan', 'Tabungan', 'piggy-bank'], ['uang_jajan', 'Uang Jajan', 'wallet'], ['tugas_pribadi', 'Tugas Saya', 'clipboard-list'], ['contact', 'Contact with Friends', 'message-square']],
+  teacher: [['dash', 'Dashboard', 'home'], ['aspirasi', 'Aspirasi Kelas', 'message-square-heart'], ['siswa', 'Data Siswa', 'users'], ['profil', 'Profil Kelas', 'school'], ['struktur', 'Struktur Kelas', 'network'], ['jadwal', 'Jadwal Pelajaran & Piket', 'calendar'], ['galeri', 'Galeri', 'image'], ['summary', 'Summary Book', 'bookcheck'], ['asas', 'Menu ASAS', 'graduation-cap'], ['bta', 'BTA', 'book'], ['kas', 'Kas Kelas', 'wallet'], ['izin', 'Permission to Carry a Cell Phone', 'phone'], ['pengumuman', 'Pengumuman', 'megaphone'], ['pengaturan', 'Pengaturan', 'settings'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator'], ['contact', 'Contact with Friends', 'message-square']],
 };
 function shell(inner) {
   const items = NAVS[navKey()], on = (k) => (cur === k || (cur === 'album' && k === 'galeri') ? 'on' : '');
@@ -1308,7 +1308,77 @@ function pAspirasi() {
   return head + form + `<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0"><h2 style="margin:0">${teacher ? 'Aspirasi masuk' : 'Aspirasi saya'}</h2><button class="btn sec sm" data-act="aspReload">${ic('refresh-cw')}Muat ulang</button></div>` + content;
 }
 
-const pages = { tabungan: pTabungan, uang_jajan: pUangJajan, tugas_pribadi: pTugasPribadi, aspirasi: pAspirasi, summary_mass: pSummaryMass, dash: pDash, profil: pProfil, struktur: pStruktur, jadwal: pJadwal, galeri: pGaleri, album: pAlbum, summary: pSummary, nurix_ai: pNurixAI, asas: pAsas, bta: pBta, kas: pKas, izin: pIzin, kalkulator: pCalculator, siswa: pSiswa, pengumuman: pPengumuman, pengaturan: pPengaturan, akun: pAkun };
+
+/* ---------- CONTACT WITH FRIENDS ---------- */
+const CHAT = { term:'', result:null, selected:null, rows:[], loading:false, error:'', channel:null, busy:false };
+const CHAT_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+function chatStop() { if (CHAT.channel && SB) { try { SB.removeChannel(CHAT.channel); } catch (_) {} } CHAT.channel=null; }
+function chatStart() {
+  if (!SB || !U || isP()) return;
+  chatStop();
+  CHAT.channel = SB.channel('class-messages-'+U.id)
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'class_messages'},(payload)=>{
+      const m=payload.new||{}, c=CHAT.selected;
+      if(c && ((m.sender_id===U.id && m.recipient_id===c.id)||(m.sender_id===c.id && m.recipient_id===U.id))) chatLoad(true);
+    }).subscribe();
+}
+async function chatSearch() {
+  if(!U || isP()) return deny();
+  const term=String(F.chatUsername||'').trim().replace(/^@/,'');
+  if(!term || term.length>40) { CHAT.result=null; CHAT.error='Masukkan username yang valid.'; re(); return; }
+  CHAT.loading=true; CHAT.error=''; CHAT.result=null; re();
+  try {
+    const q=await SB.rpc('search_chat_contact',{p_username:term});
+    if(q.error) throw q.error;
+    CHAT.result=(q.data||[])[0]||null;
+    if(!CHAT.result) CHAT.error='Username tidak ditemukan atau akun tidak aktif.';
+  } catch(e) { CHAT.error=e.message||'Pencarian kontak gagal.'; }
+  finally { CHAT.loading=false; re(); }
+}
+async function chatOpen(d) {
+  if(!U || isP()) return deny();
+  if(!CHAT.result || CHAT.result.id!==d.id || !CHAT_UUID.test(d.id||'')) return;
+  CHAT.selected=CHAT.result; CHAT.rows=[]; CHAT.error=''; F.chatMessage='';
+  await chatLoad();
+}
+async function chatLoad(silent=false) {
+  const c=CHAT.selected;
+  if(!SB || !U || !c || !CHAT_UUID.test(c.id||'')) return;
+  if(!silent){CHAT.loading=true;CHAT.error='';}
+  try {
+    const filter='and(sender_id.eq.'+U.id+',recipient_id.eq.'+c.id+'),and(sender_id.eq.'+c.id+',recipient_id.eq.'+U.id+')';
+    const q=await SB.from('class_messages').select('id,sender_id,recipient_id,message,created_at').or(filter).order('created_at',{ascending:true}).limit(300);
+    if(q.error) throw q.error;
+    CHAT.rows=q.data||[];
+  } catch(e) { CHAT.error=e.message||'Riwayat chat gagal dimuat.'; }
+  finally { CHAT.loading=false; if(cur==='contact') re(); }
+}
+async function chatSend(form) {
+  if(!U || isP() || !CHAT.selected || CHAT.busy) return deny();
+  const message=String(new FormData(form).get('message')||'').trim();
+  if(!message || message.length>2000) return toast('Pesan wajib diisi dan maksimal 2.000 karakter.','err');
+  CHAT.busy=true;
+  try {
+    const q=await SB.from('class_messages').insert({sender_id:U.id,recipient_id:CHAT.selected.id,message});
+    if(q.error) throw q.error;
+    form.reset(); F.chatMessage=''; await chatLoad(true); toast('Pesan terkirim.');
+  } catch(e) { console.error('Chat:',e); toast('Pesan gagal dikirim. Periksa koneksi dan kebijakan akses.','err'); }
+  finally { CHAT.busy=false; }
+}
+function pContact() {
+  if(!U || isP()) return '';
+  const c=CHAT.selected, result=CHAT.result;
+  const stamp=(v)=>new Date(v).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+  const search='<section class="card pad" style="margin-bottom:14px"><h2 style="margin-top:0">Cari kontak</h2><p class="mut">Masukkan username teman sekelas atau guru. Kamu harus mengetahui username-nya terlebih dahulu.</p><form id="chat-search" class="ac" style="gap:8px;flex-wrap:wrap"><input name="username" data-f="chatUsername" value="'+esc(F.chatUsername||'')+'" placeholder="Contoh: siswa01" autocomplete="off" maxlength="40" style="flex:1;min-width:160px"><button class="btn pri" type="submit">'+ic('search')+'Cari</button></form>'+(CHAT.loading&&!c?'<p class="mut">Mencari…</p>':'')+(CHAT.error&&!c?'<p class="mut">'+esc(CHAT.error)+'</p>':'')+(result?'<div class="ac" style="justify-content:space-between;gap:10px;margin-top:12px"><div><b>'+esc(result.full_name)+'</b><div class="mut">@'+esc(result.username)+' · '+esc(result.role==='guru'?'Guru':result.role==='bendahara'?'Bendahara':'Siswa')+'</div></div><button class="btn sec sm" type="button" data-act="chatOpen" data-id="'+esc(result.id)+'">Mulai chat</button></div>':'')+'</section>';
+  let thread='';
+  if(c) {
+    const bubbles=CHAT.rows.map(m=>'<div style="display:flex;justify-content:'+(m.sender_id===U.id?'flex-end':'flex-start')+';margin:8px 0"><div style="max-width:85%;padding:10px 12px;border-radius:14px;background:'+(m.sender_id===U.id?'var(--n100)':'var(--bg2, #f1f5f9)')+'"><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(m.message)+'</div><small class="mut">'+stamp(m.created_at)+'</small></div></div>').join('');
+    thread='<section class="card pad"><div class="ac" style="justify-content:space-between;gap:8px"><div><h2 style="margin:0">'+esc(c.full_name)+'</h2><small class="mut">@'+esc(c.username)+' · '+esc(c.role==='guru'?'Guru':c.role==='bendahara'?'Bendahara':'Siswa')+'</small></div><button class="btn sec sm" data-act="chatReload">Muat ulang</button></div><div style="min-height:180px;max-height:48vh;overflow:auto;margin:14px 0;padding:8px;border:1px solid var(--line);border-radius:12px">'+(CHAT.loading?'<p class="mut">Memuat percakapan…</p>':bubbles||'<p class="mut" style="text-align:center">Belum ada pesan. Mulai percakapan!</p>')+'</div>'+(CHAT.error?'<p class="mut">'+esc(CHAT.error)+'</p>':'')+'<form id="chat-send" class="ac" style="gap:8px;align-items:flex-end"><textarea name="message" data-f="chatMessage" rows="2" maxlength="2000" placeholder="Tulis pesan…" required style="flex:1;min-width:0"></textarea><button class="btn pri" type="submit" '+(CHAT.busy?'disabled':'')+'>'+ic('send')+'Kirim</button></form><p class="mut" style="font-size:12px">Percakapan ini hanya dapat dibaca oleh kedua peserta.</p></section>';
+  }
+  return hd('Contact with Friends','Chat pribadi menggunakan username teman atau guru.')+search+thread;
+}
+
+const pages = { contact: pContact, tabungan: pTabungan, uang_jajan: pUangJajan, tugas_pribadi: pTugasPribadi, aspirasi: pAspirasi, summary_mass: pSummaryMass, dash: pDash, profil: pProfil, struktur: pStruktur, jadwal: pJadwal, galeri: pGaleri, album: pAlbum, summary: pSummary, nurix_ai: pNurixAI, asas: pAsas, bta: pBta, kas: pKas, izin: pIzin, kalkulator: pCalculator, siswa: pSiswa, pengumuman: pPengumuman, pengaturan: pPengaturan, akun: pAkun };
 
 function render() {
   const app = $('#app'); document.body.classList.toggle('isapp', !!U);
@@ -1321,6 +1391,8 @@ function render() {
   const changed = p !== cur || ARG !== (arg || '');
   cur = p; ARG = arg || '';
   app.innerHTML = shell(pages[p]());
+  if (changed && p === 'contact') chatStart();
+  if (changed && p !== 'contact') chatStop();
   /* Saat guru membuka halaman Izin HP, selalu sinkronkan ulang data dari Supabase agar tanggal/status terbaru tidak tertahan di cache. */
   if (changed && p === 'izin' && isT() && SB && U) phoneLoad(true);
   if (changed && p === 'bta' && SB && U) btaLoad(true);
@@ -1331,6 +1403,11 @@ const re = () => { render(); };
 /* ---------- aksi ---------- */
 const sel = (n) => `<option>${n}</option>`;
 const A = {
+
+  async chatSearch() { await chatSearch(); },
+  async chatOpen(d) { await chatOpen(d); },
+  async chatReload() { await chatLoad(); },
+  async chatSend(form) { await chatSend(form); },
 
   calcKey(d) {
     const k=d.key||'';
@@ -1757,7 +1834,7 @@ A.personalTaskDelete = d => { const x=PERSONAL.tasks.find(y=>y.id===d.id);if(!x)
 document.addEventListener('change', async e => { const id=e.target.dataset && e.target.dataset.taskStatus;if(!id||!U||isT()||isP())return;const status=e.target.value;if(!['Belum dikerjakan','Sedang dikerjakan','Selesai'].includes(status))return;try{const {error}=await SB.from('personal_tasks').update({status,updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',U.id);if(error)throw error;toast('Status tugas diperbarui.');await personalRefresh();}catch(err){toast('Gagal memperbarui status: '+err.message,'err');personalRefresh();} });
 
 const ANN_ACT = new Set(['anadd', 'anedit', 'andel', 'anpin']), ANY = new Set(['nav', 'drawer', 'logout', 'lb', 'annreload', 'asasfile', 'kasreload', 'izreload', 'calcKey', 'calcHistoryClear', 'calcRecall']), ASAS_EDIT = new Set(['asasadd', 'asasedit', 'asasdel', 'asasreload']), KAS = new Set(['kasadd', 'kasedit', 'kasdel']);
-function allowed(act) { if (['personalReload'].includes(act)) return !!U && !isT() && !isP(); if (['savingGoalAdd','savingTxnAdd','savingGoalDelete','pocketAdd','pocketDelete','personalTaskAdd','personalTaskDelete'].includes(act)) return !!U && !isT() && !isP(); if (['aspReload'].includes(act)) return !!U && !isP(); if (['aspSubmit'].includes(act)) return !!U && !isT() && !isP(); if (['aspReply'].includes(act)) return isT(); if (act === 'pwtog') return true; if (!U) return false; if (act === 'lb') return true; if (['aladd','aledit','aldel','phadd','phdel'].includes(act)) return galCan(); if (act === 'galreload') return true; if (ANY.has(act)) return true; if (act === 'summarkbulk') return isT() || isP(); if (PADM.has(act) || ADMIN_SUMMARY.has(act)) return isP(); if (ANN_ACT.has(act) || ASAS_EDIT.has(act)) return isT() || isP(); if (isP()) return false; if (SUMB.has(act)) return true; if (SUMS.has(act)) return !isT(); if (KAS.has(act)) return canKas(); if (act === 'izme') return !isT(); return isT(); }
+function allowed(act) { if (['chatSearch','chatOpen','chatReload','chatSend'].includes(act)) return !!U && !isP(); if (['personalReload'].includes(act)) return !!U && !isT() && !isP(); if (['savingGoalAdd','savingTxnAdd','savingGoalDelete','pocketAdd','pocketDelete','personalTaskAdd','personalTaskDelete'].includes(act)) return !!U && !isT() && !isP(); if (['aspReload'].includes(act)) return !!U && !isP(); if (['aspSubmit'].includes(act)) return !!U && !isT() && !isP(); if (['aspReply'].includes(act)) return isT(); if (act === 'pwtog') return true; if (!U) return false; if (act === 'lb') return true; if (['aladd','aledit','aldel','phadd','phdel'].includes(act)) return galCan(); if (act === 'galreload') return true; if (ANY.has(act)) return true; if (act === 'summarkbulk') return isT() || isP(); if (PADM.has(act) || ADMIN_SUMMARY.has(act)) return isP(); if (ANN_ACT.has(act) || ASAS_EDIT.has(act)) return isT() || isP(); if (isP()) return false; if (SUMB.has(act)) return true; if (SUMS.has(act)) return !isT(); if (KAS.has(act)) return canKas(); if (act === 'izme') return !isT(); return isT(); }
 document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-act]'); if (!a) return;
   const fn = A[a.dataset.act]; if (fn && !allowed(a.dataset.act)) { deny(); return; } if (fn) { try { fn(a.dataset, a, e); } catch (err) { console.error(err); toast('Terjadi kesalahan pada preview.', 'err'); } }
@@ -1788,6 +1865,8 @@ document.addEventListener('submit', (e) => {
   if (e.target.id === 'sum-bulk-form') { e.preventDefault(); A.sumbulksave(e.target); return; }
   const id = e.target.id; if (!id) return; e.preventDefault();
   if (id === 'lf') return doLogin(e.target);
+  if (id === 'chat-search') { if(!U || isP()) return deny(); F.chatUsername=String(new FormData(e.target).get('username')||''); return chatSearch(); }
+  if (id === 'chat-send') { if(!U || isP()) return deny(); return chatSend(e.target); }
   if (!U) return;
   if (id === 'izf') { if (isT()) return deny(); const f = new FormData(e.target), r = readPhone(f); if (r.err) return toast(r.err, 'err'); phoneSave(null, {...r.v, permission_date:f.get('permission_date')}); }
   if (id === 'nf') { if (!isT()) return deny(); const n = new FormData(e.target).get('name').trim(); if (n) { U.name = n; me().name = n; } re(); toast('Nama disimpan (simulasi).'); }
