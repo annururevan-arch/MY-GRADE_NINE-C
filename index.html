@@ -547,7 +547,7 @@ function shell(inner) {
   const items = NAVS[navKey()], on = (k) => (cur === k || (cur === 'album' && k === 'galeri') ? 'on' : '');
   const nav = `<nav class="nv" aria-label="Navigasi utama">${items.map(([k, l, i]) => `<a href="#/${k}" data-act="nav" class="${on(k)}"${on(k) ? ' aria-current="page"' : ''}>${ic(i)}<span>${l}</span></a>`).join('')}<button class="lo" data-act="logout">${ic('logout')}Logout</button></nav>`;
   const who = `<div class="who">${esc(U.name)}<small>${esc(roleText())}</small></div>`;
-  const brand = `<div class="brand"><img class="brand-logo" src="${CLASS_LOGO}" alt="Logo IX C Champions"><span>MY GRADE NINE C<small style="display:block;font-weight:500;font-size:11px;color:var(--n200)">${esc(S.profil.cls)} · ${esc(S.profil.school)}</small></span></div>`;
+  const brand = `<div class="brand"><span>MY GRADE NINE C<small style="display:block;font-weight:500;font-size:11px;color:var(--n200)">${esc(S.profil.cls)} · ${esc(S.profil.school)}</small></span></div>`;
   const bn = isP() ? [['akun', 'Akun', 'key'], ['pengaturan', 'Pengaturan', 'settings']] : isT() ? [['dash', 'Beranda', 'home'], ['siswa', 'Siswa', 'users'], ['izin', 'Izin HP', 'phone'], ['kas', 'Kas', 'wallet']] : [['dash', 'Beranda', 'home'], ['jadwal', 'Jadwal', 'calendar'], ['izin', 'Izin HP', 'phone'], ['kas', 'Kas', 'wallet']];
   return `<div class="${F._drawer ? 'open' : ''}" id="shell"><aside class="side">${brand}${nav}${who}</aside>
   <header class="top">${brand}<button class="ib" data-act="drawer" aria-label="Buka menu">${ic('menu')}</button></header>
