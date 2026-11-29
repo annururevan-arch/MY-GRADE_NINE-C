@@ -982,6 +982,8 @@ function render() {
   const changed = p !== cur || ARG !== (arg || '');
   cur = p; ARG = arg || '';
   app.innerHTML = shell(pages[p]());
+  /* Saat guru membuka halaman Izin HP, selalu sinkronkan ulang data dari Supabase agar tanggal/status terbaru tidak tertahan di cache. */
+  if (changed && p === 'izin' && isT() && SB && U) phoneLoad(true);
   if (changed) window.scrollTo(0, 0);
 }
 const re = () => { render(); };
