@@ -536,8 +536,8 @@ function todayPanel() {
 /* ---------- navigasi & shell ---------- */
 const NAVS = {
   admin: [['akun', 'Manajemen Akun', 'key'], ['summary_mass', 'Input Summary Book Massal', 'bookcheck'], ['asas', 'Menu ASAS', 'graduation-cap'], ['galeri', 'Galeri', 'image'], ['pengumuman', 'Pengumuman', 'megaphone'], ['pengaturan', 'Pengaturan', 'settings'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator']],
-  student: [['dash', 'Dashboard', 'home'], ['profil', 'Profil Kelas', 'school'], ['struktur', 'Struktur Kelas', 'network'], ['jadwal', 'Jadwal Pelajaran & Piket', 'calendar'], ['galeri', 'Galeri', 'image'], ['summary', 'Summary Book', 'bookcheck'], ['nurix_ai', 'NURIX.AI Summary Book', 'sparkles'], ['asas', 'Menu ASAS', 'graduation-cap'], ['bta', 'BTA', 'book'], ['kas', 'Kas Kelas', 'wallet'], ['izin', 'Permission to Carry a Cell Phone', 'phone'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator']],
-  teacher: [['dash', 'Dashboard', 'home'], ['siswa', 'Data Siswa', 'users'], ['profil', 'Profil Kelas', 'school'], ['struktur', 'Struktur Kelas', 'network'], ['jadwal', 'Jadwal Pelajaran & Piket', 'calendar'], ['galeri', 'Galeri', 'image'], ['summary', 'Summary Book', 'bookcheck'], ['asas', 'Menu ASAS', 'graduation-cap'], ['bta', 'BTA', 'book'], ['kas', 'Kas Kelas', 'wallet'], ['izin', 'Permission to Carry a Cell Phone', 'phone'], ['pengumuman', 'Pengumuman', 'megaphone'], ['pengaturan', 'Pengaturan', 'settings'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator']],
+  student: [['dash', 'Dashboard', 'home'], ['aspirasi', 'Aspirasi Kelas', 'message-square-heart'], ['profil', 'Profil Kelas', 'school'], ['struktur', 'Struktur Kelas', 'network'], ['jadwal', 'Jadwal Pelajaran & Piket', 'calendar'], ['galeri', 'Galeri', 'image'], ['summary', 'Summary Book', 'bookcheck'], ['nurix_ai', 'NURIX.AI Summary Book', 'sparkles'], ['asas', 'Menu ASAS', 'graduation-cap'], ['bta', 'BTA', 'book'], ['kas', 'Kas Kelas', 'wallet'], ['izin', 'Permission to Carry a Cell Phone', 'phone'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator']],
+  teacher: [['dash', 'Dashboard', 'home'], ['aspirasi', 'Aspirasi Kelas', 'message-square-heart'], ['siswa', 'Data Siswa', 'users'], ['profil', 'Profil Kelas', 'school'], ['struktur', 'Struktur Kelas', 'network'], ['jadwal', 'Jadwal Pelajaran & Piket', 'calendar'], ['galeri', 'Galeri', 'image'], ['summary', 'Summary Book', 'bookcheck'], ['asas', 'Menu ASAS', 'graduation-cap'], ['bta', 'BTA', 'book'], ['kas', 'Kas Kelas', 'wallet'], ['izin', 'Permission to Carry a Cell Phone', 'phone'], ['pengumuman', 'Pengumuman', 'megaphone'], ['pengaturan', 'Pengaturan', 'settings'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator']],
 };
 function shell(inner) {
   const items = NAVS[navKey()], on = (k) => (cur === k || (cur === 'album' && k === 'galeri') ? 'on' : '');
@@ -1223,7 +1223,72 @@ function pNurixAI() {
   </section>`;
 }
 
-const pages = { summary_mass: pSummaryMass, dash: pDash, profil: pProfil, struktur: pStruktur, jadwal: pJadwal, galeri: pGaleri, album: pAlbum, summary: pSummary, nurix_ai: pNurixAI, asas: pAsas, bta: pBta, kas: pKas, izin: pIzin, kalkulator: pCalculator, siswa: pSiswa, pengumuman: pPengumuman, pengaturan: pPengaturan, akun: pAkun };
+/* ---------- ASPIRASI KELAS ---------- */
+const ASP = { uid: null, rows: null, loading: false, err: '', busy: false };
+const ASP_STATUS = ['Terkirim', 'Sedang ditinjau', 'Ditanggapi', 'Selesai'];
+const aspTeacher = () => !!U && isT();
+function aspReset() { Object.assign(ASP, { uid: U ? U.id : null, rows: null, loading: false, err: '', busy: false }); }
+function aspEnsure() {
+  if (!U) return;
+  if (ASP.uid !== U.id) aspReset();
+  if (ASP.rows === null && !ASP.loading && !ASP.err) aspLoad();
+}
+async function aspLoad(force) {
+  if (!SB || !U || ASP.loading) return;
+  if (ASP.uid !== U.id) aspReset();
+  if (ASP.rows !== null && !force) return;
+  ASP.loading = true; ASP.err = '';
+  const uid = U.id;
+  try {
+    const q = await SB.from('class_aspirations').select('id,user_id,category,message,status,teacher_response,created_at,updated_at').order('created_at', { ascending: false });
+    if (q.error) throw q.error;
+    if (ASP.uid === uid) ASP.rows = q.data || [];
+  } catch (e) {
+    console.error('Aspirasi kelas:', e);
+    if (ASP.uid === uid) ASP.err = 'Aspirasi belum dapat dimuat. Tabel dan kebijakan akses Supabase mungkin belum disiapkan.';
+  } finally {
+    if (ASP.uid === uid) ASP.loading = false;
+    if (U && U.id === uid && cur === 'aspirasi') re();
+  }
+}
+function aspDate(v) { try { return new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Jakarta' }).format(new Date(v)); } catch (_) { return ''; } }
+function aspLabel(s) { return s === 'Selesai' ? 'success' : s === 'Ditanggapi' ? 'info' : s === 'Sedang ditinjau' ? 'warning' : ''; }
+function pAspirasi() {
+  if (!U || isP()) return '';
+  aspEnsure();
+  const teacher = aspTeacher();
+  const head = hd('Aspirasi Kelas', 'Sampaikan ide, saran, dan masukan untuk kelas IX C.');
+  const form = teacher ? '' : `<section class="card pad" style="margin-bottom:14px">
+    <h2>${ic('send')}Kirim aspirasi</h2>
+    <p class="mut" style="font-size:13px">Identitasmu tidak ditampilkan kepada siswa lain. Guru dapat melihat identitas pengirim agar dapat menindaklanjuti aspirasi.</p>
+    <label class="lb" for="asp-category">Kategori</label>
+    <select id="asp-category" data-f="aspCategory" style="width:100%;margin-bottom:12px">
+      <option value="Ide dan saran" ${F.aspCategory === 'Ide dan saran' ? 'selected' : ''}>Ide dan saran</option>
+      <option value="Pembelajaran" ${F.aspCategory === 'Pembelajaran' ? 'selected' : ''}>Pembelajaran</option>
+      <option value="Kegiatan kelas" ${F.aspCategory === 'Kegiatan kelas' ? 'selected' : ''}>Kegiatan kelas</option>
+      <option value="Lainnya" ${F.aspCategory === 'Lainnya' ? 'selected' : ''}>Lainnya</option>
+    </select>
+    <label class="lb" for="asp-message">Isi aspirasi</label>
+    <textarea id="asp-message" data-f="aspMessage" rows="4" maxlength="2000" placeholder="Tuliskan ide atau saranmu..." style="width:100%;resize:vertical"></textarea>
+    <button class="btn pri" type="button" data-act="aspSubmit" style="width:100%;margin-top:10px">${ic('send')}Kirim aspirasi</button>
+  </section>`;
+  let content = ASP.loading && ASP.rows === null ? '<section class="card pad"><p class="mut">Memuat aspirasi…</p></section>' : '';
+  if (ASP.err) content += `<section class="card pad"><div class="note lerr">${esc(ASP.err)} <button class="btn sec sm" data-act="aspReload">Coba lagi</button></div></section>`;
+  if (!ASP.err && ASP.rows !== null) {
+    content += ASP.rows.length ? ASP.rows.map((a) => {
+      const teacherOnly = teacher ? `<p class="mut" style="font-size:12px">ID pengirim: ${esc(a.user_id)} · Identitas akun dapat dicocokkan melalui Data Siswa.</p>
+        <label class="lb" for="asp-status-${esc(a.id)}">Status</label>
+        <select id="asp-status-${esc(a.id)}" data-f="aspStatus_${esc(a.id)}" style="width:100%;margin-bottom:8px">${ASP_STATUS.map((x) => `<option value="${x}" ${a.status === x ? 'selected' : ''}>${x}</option>`).join('')}</select>
+        <label class="lb" for="asp-reply-${esc(a.id)}">Tanggapan guru</label>
+        <textarea id="asp-reply-${esc(a.id)}" data-f="aspReply_${esc(a.id)}" rows="3" maxlength="2000" style="width:100%;resize:vertical" placeholder="Tulis tanggapan untuk siswa...">${esc(a.teacher_response || '')}</textarea>
+        <button class="btn pri" data-act="aspReply" data-id="${esc(a.id)}" style="margin-top:8px">Simpan tanggapan</button>` : `<p class="mut" style="font-size:13px">Status: <b>${esc(a.status)}</b></p>${a.teacher_response ? `<div class="note" style="white-space:pre-line"><b>Tanggapan guru</b><br>${esc(a.teacher_response)}</div>` : '<p class="mut" style="font-size:13px">Belum ada tanggapan dari guru.</p>'}`;
+      return `<article class="card pad" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><span class="pill">${esc(a.category)}</span><p class="mut" style="font-size:12px;margin:7px 0 0">${aspDate(a.created_at)}</p></div><span class="pill">${esc(a.status)}</span></div><p style="white-space:pre-line;margin:12px 0">${esc(a.message)}</p>${teacherOnly}</article>`;
+    }).join('') : '<section class="card pad"><div class="emp"><b>Belum ada aspirasi</b><p>Belum ada aspirasi yang dapat ditampilkan.</p></div></section>';
+  }
+  return head + form + `<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0"><h2 style="margin:0">${teacher ? 'Aspirasi masuk' : 'Aspirasi saya'}</h2><button class="btn sec sm" data-act="aspReload">${ic('refresh-cw')}Muat ulang</button></div>` + content;
+}
+
+const pages = { aspirasi: pAspirasi, summary_mass: pSummaryMass, dash: pDash, profil: pProfil, struktur: pStruktur, jadwal: pJadwal, galeri: pGaleri, album: pAlbum, summary: pSummary, nurix_ai: pNurixAI, asas: pAsas, bta: pBta, kas: pKas, izin: pIzin, kalkulator: pCalculator, siswa: pSiswa, pengumuman: pPengumuman, pengaturan: pPengaturan, akun: pAkun };
 
 function render() {
   const app = $('#app'); document.body.classList.toggle('isapp', !!U);
@@ -1264,6 +1329,41 @@ const A = {
   },
   calcHistoryClear(){CALC.history=[];re();},
   calcRecall(d){const h=CALC.history[+d.id];if(h){CALC.expr=h.expr;CALC.result=h.result;CALC.error='';re();}},
+  aspReload() { ASP.err = ''; aspLoad(true); },
+  async aspSubmit() {
+    if (!U || isT() || isP()) return deny();
+    const category = F.aspCategory || 'Ide dan saran', message = (F.aspMessage || '').trim();
+    if (!message) { toast('Isi aspirasi belum ditulis.', 'err'); return; }
+    if (message.length > 2000) { toast('Aspirasi maksimal 2.000 karakter.', 'err'); return; }
+    if (ASP.busy) return;
+    ASP.busy = true;
+    try {
+      if (!SB) throw new Error('Koneksi Supabase belum tersedia.');
+      const q = await SB.from('class_aspirations').insert({ user_id: U.id, category, message, status: 'Terkirim' }).select('id,user_id,category,message,status,teacher_response,created_at,updated_at').single();
+      if (q.error) throw q.error;
+      ASP.rows = [q.data].concat(ASP.rows || []);
+      F.aspMessage = '';
+      toast('Aspirasi berhasil dikirim.');
+      re();
+    } catch (e) { console.error(e); toast('Aspirasi gagal dikirim. Pastikan tabel dan kebijakan Supabase sudah disiapkan.', 'err'); }
+    finally { ASP.busy = false; }
+  },
+  async aspReply(d) {
+    if (!isT()) return deny();
+    const id = d.id, status = F['aspStatus_' + id] || 'Sedang ditinjau';
+    const teacher_response = (F['aspReply_' + id] || '').trim();
+    if (!ASP_STATUS.includes(status)) return;
+    if (ASP.busy) return;
+    ASP.busy = true;
+    try {
+      const q = await SB.from('class_aspirations').update({ status, teacher_response, updated_at: new Date().toISOString() }).eq('id', id).select('id,user_id,category,message,status,teacher_response,created_at,updated_at').single();
+      if (q.error) throw q.error;
+      ASP.rows = (ASP.rows || []).map((x) => x.id === id ? q.data : x);
+      toast('Tanggapan berhasil disimpan.');
+      re();
+    } catch (e) { console.error(e); toast('Tanggapan gagal disimpan. Periksa kebijakan akses Supabase.', 'err'); }
+    finally { ASP.busy = false; }
+  },
   nurixAttach() { const el = $('#nurix-photo'); if (el) el.click(); },
   nurixGenerate() {
     const textValue = (F.nurixText || '').trim();
@@ -1556,7 +1656,7 @@ function openLb(id, i) {
 
 /* ---------- event global ---------- */
 const ANN_ACT = new Set(['anadd', 'anedit', 'andel', 'anpin']), ANY = new Set(['nav', 'drawer', 'logout', 'lb', 'annreload', 'asasfile', 'kasreload', 'izreload', 'calcKey', 'calcHistoryClear', 'calcRecall']), ASAS_EDIT = new Set(['asasadd', 'asasedit', 'asasdel', 'asasreload']), KAS = new Set(['kasadd', 'kasedit', 'kasdel']);
-function allowed(act) { if (act === 'pwtog') return true; if (!U) return false; if (act === 'lb') return true; if (['aladd','aledit','aldel','phadd','phdel'].includes(act)) return galCan(); if (act === 'galreload') return true; if (ANY.has(act)) return true; if (act === 'summarkbulk') return isT() || isP(); if (PADM.has(act) || ADMIN_SUMMARY.has(act)) return isP(); if (ANN_ACT.has(act) || ASAS_EDIT.has(act)) return isT() || isP(); if (isP()) return false; if (SUMB.has(act)) return true; if (SUMS.has(act)) return !isT(); if (KAS.has(act)) return canKas(); if (act === 'izme') return !isT(); return isT(); }
+function allowed(act) { if (['aspReload'].includes(act)) return !!U && !isP(); if (['aspSubmit'].includes(act)) return !!U && !isT() && !isP(); if (['aspReply'].includes(act)) return isT(); if (act === 'pwtog') return true; if (!U) return false; if (act === 'lb') return true; if (['aladd','aledit','aldel','phadd','phdel'].includes(act)) return galCan(); if (act === 'galreload') return true; if (ANY.has(act)) return true; if (act === 'summarkbulk') return isT() || isP(); if (PADM.has(act) || ADMIN_SUMMARY.has(act)) return isP(); if (ANN_ACT.has(act) || ASAS_EDIT.has(act)) return isT() || isP(); if (isP()) return false; if (SUMB.has(act)) return true; if (SUMS.has(act)) return !isT(); if (KAS.has(act)) return canKas(); if (act === 'izme') return !isT(); return isT(); }
 document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-act]'); if (!a) return;
   const fn = A[a.dataset.act]; if (fn && !allowed(a.dataset.act)) { deny(); return; } if (fn) { try { fn(a.dataset, a, e); } catch (err) { console.error(err); toast('Terjadi kesalahan pada preview.', 'err'); } }
@@ -1575,6 +1675,7 @@ document.addEventListener('change', (e) => {
     if (label) label.textContent = e.target.files && e.target.files[0] ? 'Foto dipilih: ' + e.target.files[0].name + ' (belum diunggah)' : 'Belum ada foto yang dipilih. Batas rencana: 2 foto per hari per akun.';
   }
   const k = e.target.dataset && e.target.dataset.f;
+  if (k && k.startsWith('aspStatus_')) { F[k] = e.target.value; }
   if (k && e.target.type === 'date' && F[k] !== e.target.value) {
     F[k] = e.target.value;
     if (cur === 'izin' || cur === 'bta') render();
