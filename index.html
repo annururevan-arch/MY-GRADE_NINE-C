@@ -602,7 +602,8 @@ function pJadwal() {
     ${t ? `<p style="margin-top:8px"><button class="btn sec sm" data-act="sadd" data-d="${n}">${ic('plus')}Mata pelajaran</button></p>` : ''}
     <div class="tip" style="display:flex;justify-content:space-between;align-items:center"><span>Fullday<br><b>${esc(S.full[n] || 'Tidak ada informasi')}</b></span>${t ? `<button class="ib" data-act="fedit" data-d="${n}" aria-label="Ubah Fullday">${ic('pencil')}</button>` : ''}</div>
     <p class="sub">Piket</p>${S.duty[n].length ? `<div class="chips">${S.duty[n].map((x, i) => `<span>${esc(x)}${t ? `<button data-act="ddel" data-d="${n}" data-i="${i}" aria-label="Hapus ${esc(x)}">${ic('x')}</button>` : ''}</span>`).join('')}</div>` : '<p class="mut">Belum ada kelompok piket.</p>'}
-    ${t ? `<p style="margin-top:8px"><button class="btn sec sm" data-act="dadd" data-d="${n}">${ic('plus')}Anggota piket</button></p>` : ''}</section>`).join('')}</div>`;
+    ${t ? `<p style="margin-top:8px"><button class="btn sec sm" data-act="dadd" data-d="${n}">${ic('plus')}Anggota piket</button></p>` : ''}</section>`).join('')}</div>` +
+    `<section class="card pad" style="margin-top:16px"><div class="dh"><div><h2>${ic('shirt')}Jadwal Seragam</h2><small>Ketentuan seragam kelas IX C setiap hari</small></div></div><div class="grid g2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))">${[['Senin','Seragam putih biru / Baju IPM'],['Selasa','Seragam batik IPM'],['Rabu','Seragam batik bebas'],['Kamis','Seragam putih biru / Baju IPM'],['Jumat','Seragam HW'],['Sabtu','Seragam HW / Kaos / Baju olahraga sesuai talent masing-masing']].map(([day,uniform]) => `<div class="tip"><b>${day}</b><br>${uniform}</div>`).join('')}</div></section>`;
 }
 const GAL = { uid: null, loaded: false, loading: false, err: '', albums: [] };
 const galCan = () => !!U && (isT() || U.id === 'c22d3091-269b-488e-a3ae-4920f2dcf7ee' || U.id === '186b24fc-df6b-4c67-a526-9e82f82a0824');
