@@ -353,6 +353,10 @@ const P = {
   chevl: '<path d="m15 18-6-6 6-6"/>', chevr: '<path d="m9 18 6-6-6-6"/>', key: '<circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>', eyeoff: '<path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6A17 17 0 0 0 2 12s4 7 10 7a9.7 9.7 0 0 0 4.4-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>', download: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>', ban: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>', check: '<path d="m4 12 5 5L20 6"/>',
   menu2: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
+  'message-square-heart': '<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H5l-3 2v-6.5A8.5 8.5 0 1 1 21 11.5Z"/><path d="M12 15s-3-1.8-3-3.6a1.7 1.7 0 0 1 3-1.1 1.7 1.7 0 0 1 3 1.1C15 13.2 12 15 12 15Z"/>',
+  'graduation-cap': '<path d="m2 10 10-5 10 5-10 5-10-5Z"/><path d="M6 12v5c3.5 2.5 8.5 2.5 12 0v-5M22 10v6"/>',
+  calculator: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8v4H8zM8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01M16 18h.01"/>',
+  sparkles: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 14 1 2.5 2.5 1-2.5 1L19 21l-1-2.5-2.5-1 2.5-1L19 14ZM5 2l.8 2.2L8 5l-2.2.8L5 8l-.8-2.2L2 5l2.2-.8L5 2Z"/>',
 };
 const ic = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || ''}</svg>`;
 
@@ -560,7 +564,7 @@ function pDash() {
   if (SB && U && KASDB.uid !== U.id && !KASDB.loading) kasLoad();
   if (!isT()) {
     const iz = S.izin.find((x) => x.sid === U.sid && x.d === t), bt = [];
-    return `<div class="dashhead"><img class="dash-logo" src="${CLASS_LOGO}" alt="Logo IX C Champions"><div><p class="mut">${greet()},</p><h1 style="font-size:28px;font-weight:800;color:var(--navy);letter-spacing:-.02em">${esc(U.name)}</h1><p class="mut">IX C Champions · ${esc(S.profil.school)}</p></div></div>
+    return `<div class="dashhead"><div><p class="mut">${greet()},</p><h1 style="font-size:28px;font-weight:800;color:var(--navy);letter-spacing:-.02em">${esc(U.name)}</h1><p class="mut">IX C Champions · ${esc(S.profil.school)}</p></div></div>
     ${iz ? '' : `<a class="note n-warn" href="#/izin" style="display:flex;justify-content:space-between;gap:10px"><span>Kamu belum mengisi <b>Permission to Carry a Cell Phone</b> hari ini. Pengisian wajib untuk semua siswa.</span><b>Isi sekarang</b></a>`}
     <div class="grid g2">${todayPanel()}${isB() ? kasCard() : ''}
     ${sumDashStudent()}
@@ -582,7 +586,7 @@ function pProfil() {
   const p = S.profil;
   const rows = [['Nama kelas', (p.cls || 'IX C') + ' — Champions'], ['Nama sekolah', p.school || 'SMP Muhammadiyah 1 Gombong'], ['Tahun ajaran', p.year || '2026/2027'], ['Wali kelas', p.teacher || 'Ummu Khuzaimah Aini, S. Pd'], ['Jumlah siswa', '24 Students']];
   const desc = p.desc || 'IX C Champions is a class built on unity, friendship, discipline, and achievement. We believe that every student has the potential to grow, learn, and succeed. Together, we create a positive environment where respect, teamwork, creativity, and responsibility become our strengths.\n\nWe are not just classmates, we are one family with one spirit and one goal: to learn, grow, and achieve greatness together.';
-  return hd('Profil Kelas', 'One Class, One Digital Home.', isT() ? `<button class="btn sec" data-act="profedit">${ic('pencil')}Ubah</button>` : '') + `<div class="card" style="overflow:hidden"><div class="hero"><img class="profile-logo" src="${CLASS_LOGO}" alt="Logo IX C Champions"><div><h2>IX C Champions</h2><p>${esc(p.school || 'SMP Muhammadiyah 1 Gombong')}</p></div></div><div class="dl">${rows.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div><div class="pad"><small class="mut">Deskripsi</small><p style="margin-top:4px;white-space:pre-line">${esc(desc)}</p></div></div>`;
+  return hd('Profil Kelas', 'One Class, One Digital Home.', isT() ? `<button class="btn sec" data-act="profedit">${ic('pencil')}Ubah</button>` : '') + `<div class="card" style="overflow:hidden"><div class="hero"><div><h2>IX C Champions</h2><p>${esc(p.school || 'SMP Muhammadiyah 1 Gombong')}</p></div></div><div class="dl">${rows.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join('')}</div><div class="pad"><small class="mut">Deskripsi</small><p style="margin-top:4px;white-space:pre-line">${esc(desc)}</p></div></div>`;
 }
 const tierOf = (t) => (/^wali/i.test(t) ? 0 : /^(ketua|wakil)/i.test(t) ? 1 : /^(sekretaris|bendahara)/i.test(t) ? 2 : 3);
 function pStruktur() {
