@@ -540,7 +540,7 @@ function todayPanel() {
 /* ---------- navigasi & shell ---------- */
 const NAVS = {
   admin: [['akun', 'Manajemen Akun', 'key'], ['summary_mass', 'Input Summary Book Massal', 'bookcheck'], ['asas', 'Menu ASAS', 'graduation-cap'], ['galeri', 'Galeri', 'image'], ['pengumuman', 'Pengumuman', 'megaphone'], ['pengaturan', 'Pengaturan', 'settings'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator']],
-  student: [['dash', 'Dashboard', 'home'], ['aspirasi', 'Aspirasi Kelas', 'message-square-heart'], ['profil', 'Profil Kelas', 'school'], ['struktur', 'Struktur Kelas', 'network'], ['jadwal', 'Jadwal Pelajaran & Piket', 'calendar'], ['galeri', 'Galeri', 'image'], ['summary', 'Summary Book', 'bookcheck'], ['nurix_ai', 'NURIX.AI Summary Book', 'sparkles'], ['asas', 'Menu ASAS', 'graduation-cap'], ['bta', 'BTA', 'book'], ['kas', 'Kas Kelas', 'wallet'], ['izin', 'Permission to Carry a Cell Phone', 'phone'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator']],
+  student: [['dash', 'Dashboard', 'home'], ['aspirasi', 'Aspirasi Kelas', 'message-square-heart'], ['profil', 'Profil Kelas', 'school'], ['struktur', 'Struktur Kelas', 'network'], ['jadwal', 'Jadwal Pelajaran & Piket', 'calendar'], ['galeri', 'Galeri', 'image'], ['summary', 'Summary Book', 'bookcheck'], ['nurix_ai', 'NURIX.AI Summary Book', 'sparkles'], ['asas', 'Menu ASAS', 'graduation-cap'], ['bta', 'BTA', 'book'], ['kas', 'Kas Kelas', 'wallet'], ['izin', 'Permission to Carry a Cell Phone', 'phone'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator'], ['tabungan', 'Tabungan', 'piggy-bank'], ['uang_jajan', 'Uang Jajan', 'wallet'], ['tugas_pribadi', 'Tugas Saya', 'clipboard-list']],
   teacher: [['dash', 'Dashboard', 'home'], ['aspirasi', 'Aspirasi Kelas', 'message-square-heart'], ['siswa', 'Data Siswa', 'users'], ['profil', 'Profil Kelas', 'school'], ['struktur', 'Struktur Kelas', 'network'], ['jadwal', 'Jadwal Pelajaran & Piket', 'calendar'], ['galeri', 'Galeri', 'image'], ['summary', 'Summary Book', 'bookcheck'], ['asas', 'Menu ASAS', 'graduation-cap'], ['bta', 'BTA', 'book'], ['kas', 'Kas Kelas', 'wallet'], ['izin', 'Permission to Carry a Cell Phone', 'phone'], ['pengumuman', 'Pengumuman', 'megaphone'], ['pengaturan', 'Pengaturan', 'settings'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator']],
 };
 function shell(inner) {
@@ -1303,7 +1303,7 @@ function pAspirasi() {
   return head + form + `<div style="display:flex;justify-content:space-between;align-items:center;margin:12px 0"><h2 style="margin:0">${teacher ? 'Aspirasi masuk' : 'Aspirasi saya'}</h2><button class="btn sec sm" data-act="aspReload">${ic('refresh-cw')}Muat ulang</button></div>` + content;
 }
 
-const pages = { aspirasi: pAspirasi, summary_mass: pSummaryMass, dash: pDash, profil: pProfil, struktur: pStruktur, jadwal: pJadwal, galeri: pGaleri, album: pAlbum, summary: pSummary, nurix_ai: pNurixAI, asas: pAsas, bta: pBta, kas: pKas, izin: pIzin, kalkulator: pCalculator, siswa: pSiswa, pengumuman: pPengumuman, pengaturan: pPengaturan, akun: pAkun };
+const pages = { tabungan: pTabungan, uang_jajan: pUangJajan, tugas_pribadi: pTugasPribadi, aspirasi: pAspirasi, summary_mass: pSummaryMass, dash: pDash, profil: pProfil, struktur: pStruktur, jadwal: pJadwal, galeri: pGaleri, album: pAlbum, summary: pSummary, nurix_ai: pNurixAI, asas: pAsas, bta: pBta, kas: pKas, izin: pIzin, kalkulator: pCalculator, siswa: pSiswa, pengumuman: pPengumuman, pengaturan: pPengaturan, akun: pAkun };
 
 function render() {
   const app = $('#app'); document.body.classList.toggle('isapp', !!U);
@@ -1670,8 +1670,89 @@ function openLb(id, i) {
 }
 
 /* ---------- event global ---------- */
-const ANN_ACT = new Set(['anadd', 'anedit', 'andel', 'anpin']), ANY = new Set(['nav', 'drawer', 'logout', 'lb', 'annreload', 'asasfile', 'kasreload', 'izreload', 'calcKey', 'calcHistoryClear', 'calcRecall']), ASAS_EDIT = new Set(['asasadd', 'asasedit', 'asasdel', 'asasreload']), KAS = new Set(['kasadd', 'kasedit', 'kasdel']);
-function allowed(act) { if (['aspReload'].includes(act)) return !!U && !isP(); if (['aspSubmit'].includes(act)) return !!U && !isT() && !isP(); if (['aspReply'].includes(act)) return isT(); if (act === 'pwtog') return true; if (!U) return false; if (act === 'lb') return true; if (['aladd','aledit','aldel','phadd','phdel'].includes(act)) return galCan(); if (act === 'galreload') return true; if (ANY.has(act)) return true; if (act === 'summarkbulk') return isT() || isP(); if (PADM.has(act) || ADMIN_SUMMARY.has(act)) return isP(); if (ANN_ACT.has(act) || ASAS_EDIT.has(act)) return isT() || isP(); if (isP()) return false; if (SUMB.has(act)) return true; if (SUMS.has(act)) return !isT(); if (KAS.has(act)) return canKas(); if (act === 'izme') return !isT(); return isT(); }
+
+/* ---------- fitur pribadi siswa: Tabungan, Uang Jajan, dan Tugas ---------- */
+const PERSONAL = { uid: null, goals: [], savings: [], pocket: [], tasks: [], loading: false, error: '' };
+function personalReset() { Object.assign(PERSONAL, { uid: U ? U.id : null, goals: [], savings: [], pocket: [], tasks: [], loading: false, error: '' }); }
+async function personalLoad(force = false) {
+  if (!SB || !U || isT() || isP() || PERSONAL.loading) return;
+  if (PERSONAL.uid !== U.id) personalReset();
+  if (!force && PERSONAL.loaded) return;
+  PERSONAL.loading = true; PERSONAL.error = ''; const uid = U.id;
+  try {
+    const results = await Promise.all([
+      SB.from('personal_savings_goals').select('*').order('created_at', { ascending: false }),
+      SB.from('personal_savings_transactions').select('*').order('transaction_date', { ascending: false }).order('created_at', { ascending: false }),
+      SB.from('pocket_money_entries').select('*').order('entry_date', { ascending: false }).order('created_at', { ascending: false }),
+      SB.from('personal_tasks').select('*').order('deadline', { ascending: true }).order('created_at', { ascending: false })
+    ]);
+    const bad = results.find(x => x.error); if (bad) throw bad.error;
+    if (PERSONAL.uid !== uid) return;
+    [PERSONAL.goals, PERSONAL.savings, PERSONAL.pocket, PERSONAL.tasks] = results.map(x => x.data || []);
+    PERSONAL.loaded = true;
+  } catch (e) {
+    console.error('Data pribadi:', e);
+    if (PERSONAL.uid === uid) PERSONAL.error = e.message || 'Data belum dapat dimuat. Periksa koneksi dan kebijakan akses Supabase.';
+  } finally {
+    if (PERSONAL.uid === uid) PERSONAL.loading = false;
+    if (U && U.id === uid && ['tabungan','uang_jajan','tugas_pribadi'].includes(cur)) re();
+  }
+}
+function personalEnsure() { if (!PERSONAL.loaded && !PERSONAL.loading && !PERSONAL.error) personalLoad(); }
+const personalMoney = n => 'Rp' + Number(n || 0).toLocaleString('id-ID');
+const personalDate = d => d ? fd(d) : '—';
+function personalStatus() {
+  return !SB ? '<div class="note lerr">Koneksi Supabase belum tersedia.</div>' :
+    PERSONAL.loading && !PERSONAL.loaded ? '<div class="note">Memuat data pribadi…</div>' :
+    PERSONAL.error ? '<div class="note lerr">' + esc(PERSONAL.error) + ' <button class="btn sec sm" data-act="personalReload">Coba lagi</button></div>' : '';
+}
+function pTabungan() {
+  if (!U || isT() || isP()) return '';
+  personalEnsure(); const goals = PERSONAL.goals || [];
+  const total = (g) => PERSONAL.savings.filter(x => x.goal_id === g.id).reduce((a,x) => a + (x.transaction_type === 'deposit' ? Number(x.amount) : -Number(x.amount)), 0);
+  return hd('Tabungan', 'Catat perkembangan tabungan dan target yang ingin kamu capai.', '<button class="btn pri" data-act="savingGoalAdd">' + ic('plus') + 'Target baru</button>') + personalStatus() +
+    '<div class="grid g2" style="margin-bottom:14px">' + stat('piggy-bank','Jumlah target',String(goals.length)) + stat('wallet','Total tabungan',personalMoney(goals.reduce((a,g)=>a+total(g),0))) + '</div>' +
+    '<section class="card pad"><div class="ac" style="justify-content:space-between;flex-wrap:wrap"><h2>Target tabungan</h2><button class="btn sec sm" data-act="savingTxnAdd">' + ic('plus') + 'Catat transaksi</button></div>' +
+    (goals.length ? goals.map(g => { const saved=total(g), pct=Math.max(0,Math.min(100,Math.round(saved/Number(g.target_amount)*100))); return '<article class="card pad" style="margin:10px 0;border:1px solid var(--line)"><div class="ac" style="justify-content:space-between;gap:8px"><b>'+esc(g.title)+'</b><button class="btn sec sm" data-act="savingGoalDelete" data-id="'+esc(g.id)+'">Hapus</button></div><p class="mut" style="margin:6px 0">Target '+personalMoney(g.target_amount)+' · Terkumpul '+personalMoney(saved)+'</p><div style="height:9px;background:var(--line);border-radius:20px;overflow:hidden"><div style="height:100%;width:'+pct+'%;background:var(--navy);border-radius:20px"></div></div><small class="mut">'+pct+'% tercapai · Target tanggal '+personalDate(g.target_date)+'</small>'+(g.notes?'<p class="mut">'+esc(g.notes)+'</p>':'')+'</article>'; }).join('') : '<p class="mut">Belum ada target. Buat target tabungan pertamamu.</p>') + '</section>' +
+    '<section class="card pad" style="margin-top:14px"><h2>Riwayat tabungan</h2>'+(PERSONAL.savings.length ? '<div style="overflow:auto"><table class="tbl"><thead><tr><th>Tanggal</th><th>Target</th><th>Jenis</th><th>Nominal</th><th>Keterangan</th></tr></thead><tbody>'+PERSONAL.savings.map(x=>'<tr><td>'+personalDate(x.transaction_date)+'</td><td>'+esc(goals.find(g=>g.id===x.goal_id)?.title||'Target dihapus')+'</td><td>'+ (x.transaction_type==='deposit'?'Menabung':'Penarikan')+'</td><td>'+personalMoney(x.amount)+'</td><td>'+esc(x.description||'—')+'</td></tr>').join('')+'</tbody></table></div>' : '<p class="mut">Belum ada transaksi tabungan.</p>')+'</section>';
+}
+function pUangJajan() {
+  if (!U || isT() || isP()) return '';
+  personalEnsure(); const rows=PERSONAL.pocket||[], masuk=rows.filter(x=>x.entry_type!=='expense').reduce((a,x)=>a+Number(x.amount),0), keluar=rows.filter(x=>x.entry_type==='expense').reduce((a,x)=>a+Number(x.amount),0);
+  return hd('Uang Jajan','Catat uang yang kamu terima dan pengeluaran sehari-hari.','<button class="btn pri" data-act="pocketAdd">'+ic('plus')+'Catat uang</button>')+personalStatus()+
+    '<div class="grid g3" style="margin-bottom:14px">'+stat('wallet','Total uang masuk',personalMoney(masuk))+stat('shopping-bag','Total pengeluaran',personalMoney(keluar))+stat('calculator','Saldo tercatat',personalMoney(masuk-keluar))+'</div>'+
+    '<section class="card pad"><h2>Riwayat uang jajan</h2>'+(rows.length?'<div style="overflow:auto"><table class="tbl"><thead><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th>Nominal</th><th>Aksi</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+personalDate(x.entry_date)+'</td><td>'+({initial_money:'Uang awal',income:'Uang masuk',expense:'Pengeluaran'}[x.entry_type]||x.entry_type)+'</td><td>'+esc(x.description||'—')+'</td><td>'+personalMoney(x.amount)+'</td><td><button class="btn sec sm" data-act="pocketDelete" data-id="'+esc(x.id)+'">Hapus</button></td></tr>').join('')+'</tbody></table></div>':'<p class="mut">Belum ada catatan uang jajan.</p>')+'</section>';
+}
+function pTugasPribadi() {
+  if (!U || isT() || isP()) return '';
+  personalEnsure(); const rows=PERSONAL.tasks||[];
+  const statuses=['Belum dikerjakan','Sedang dikerjakan','Selesai'];
+  return hd('Tugas Saya','Buat dan pantau daftar tugas sekolahmu sendiri.','<button class="btn pri" data-act="personalTaskAdd">'+ic('plus')+'Tambah tugas</button>')+personalStatus()+
+    '<div class="grid g3" style="margin-bottom:14px">'+stat('clipboard-list','Total tugas',String(rows.length))+stat('clock','Belum selesai',String(rows.filter(x=>x.status!=='Selesai').length))+stat('check-circle','Selesai',String(rows.filter(x=>x.status==='Selesai').length))+'</div>'+
+    (rows.length?rows.map(x=>'<article class="card pad" style="margin-bottom:10px"><div class="ac" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><div><small class="mut">'+esc(x.subject)+'</small><h3 style="margin:4px 0">'+esc(x.title)+'</h3></div><button class="btn sec sm" data-act="personalTaskDelete" data-id="'+esc(x.id)+'">Hapus</button></div>'+(x.description?'<p>'+esc(x.description)+'</p>':'')+'<p class="mut" style="font-size:12px">Tenggat: '+personalDate(x.deadline)+'</p><div class="ac" style="gap:8px;flex-wrap:wrap"><select aria-label="Status tugas" data-task-status="'+esc(x.id)+'">'+statuses.map(st=>'<option'+(x.status===st?' selected':'')+'>'+st+'</option>').join('')+'</select>'+sb(x.status)+'</div></article>').join(''):'<section class="card pad"><p class="mut">Belum ada tugas yang dicatat. Tekan Tambah tugas untuk memulai.</p></section>');
+}
+async function personalRefresh() { PERSONAL.error=''; PERSONAL.loaded=false; await personalLoad(true); }
+function personalForm(kind) {
+  if (kind==='goal') return modal('Target tabungan',fld('Nama target','title',{req:true,max:100})+fld('Nominal target (Rp)','amount',{req:true,type:'number',min:1})+fld('Tanggal target (opsional)','date',{type:'date'})+fld('Catatan (opsional)','notes',{rows:2,max:300}),f=>{const amount=Number(f.get('amount'));if(!Number.isSafeInteger(amount)||amount<=0)return 'Nominal target harus berupa angka positif.'; personalSave('personal_savings_goals',{title:String(f.get('title')).trim(),target_amount:amount,target_date:f.get('date')||null,notes:String(f.get('notes')||'').trim()||null});return '';});
+  if (kind==='saving') { if(!PERSONAL.goals.length)return toast('Buat target tabungan terlebih dahulu.','err'); return modal('Catat transaksi tabungan',fld('Target','goal_id',{req:true,opts:PERSONAL.goals.map(g=>[g.id,g.title])})+fld('Jenis transaksi','type',{opts:[['deposit','Menabung'],['withdrawal','Penarikan']]})+fld('Nominal (Rp)','amount',{req:true,type:'number',min:1})+fld('Tanggal','date',{req:true,type:'date',v:ymd()})+fld('Keterangan (opsional)','description',{max:200}),f=>{const amount=Number(f.get('amount'));if(!Number.isSafeInteger(amount)||amount<=0)return 'Nominal harus berupa angka positif.';const goal=PERSONAL.goals.find(g=>g.id===f.get('goal_id'));if(!goal)return 'Pilih target tabungan.';const current=PERSONAL.savings.filter(x=>x.goal_id===goal.id).reduce((a,x)=>a+(x.transaction_type==='deposit'?Number(x.amount):-Number(x.amount)),0);if(f.get('type')==='withdrawal'&&amount>current)return 'Penarikan melebihi jumlah tabungan saat ini.';personalSave('personal_savings_transactions',{user_id:U.id,goal_id:goal.id,transaction_type:f.get('type'),amount,transaction_date:f.get('date'),description:String(f.get('description')||'').trim()||null});return '';}); }
+  if (kind==='pocket') return modal('Catat uang jajan',fld('Jenis','type',{opts:[['initial_money','Uang awal'],['income','Uang masuk'],['expense','Pengeluaran']]})+fld('Nominal (Rp)','amount',{req:true,type:'number',min:1})+fld('Tanggal','date',{req:true,type:'date',v:ymd()})+fld('Keterangan','description',{req:true,max:200}),f=>{const amount=Number(f.get('amount'));if(!Number.isSafeInteger(amount)||amount<=0)return 'Nominal harus berupa angka positif.';const current=PERSONAL.pocket.reduce((a,x)=>a+(x.entry_type==='expense'?-Number(x.amount):Number(x.amount)),0);if(f.get('type')==='expense'&&amount>current)return 'Pengeluaran melebihi saldo tercatat.';personalSave('pocket_money_entries',{user_id:U.id,entry_type:f.get('type'),amount,entry_date:f.get('date'),description:String(f.get('description')).trim()});return '';});
+  return modal('Tambah tugas',fld('Mata pelajaran','subject',{req:true,max:80})+fld('Judul tugas','title',{req:true,max:150})+fld('Deskripsi (opsional)','description',{rows:3,max:1000})+fld('Tenggat','deadline',{req:true,type:'date',v:ymd()})+fld('Status','status',{opts:[['Belum dikerjakan','Belum dikerjakan'],['Sedang dikerjakan','Sedang dikerjakan'],['Selesai','Selesai']]}),f=>{const subject=String(f.get('subject')).trim(),title=String(f.get('title')).trim();if(!subject||!title||!f.get('deadline'))return 'Lengkapi mata pelajaran, judul, dan tenggat.';personalSave('personal_tasks',{user_id:U.id,subject,title,description:String(f.get('description')||'').trim()||null,deadline:f.get('deadline'),status:f.get('status')});return '';});
+}
+async function personalSave(table,payload) { try { const {error}=await SB.from(table).insert(payload);if(error)throw error;toast('Data berhasil disimpan.');await personalRefresh(); }catch(e){console.error(table,e);toast('Gagal menyimpan: '+(e.message||'periksa koneksi dan izin akses.'),'err');} }
+
+
+A.personalReload = () => personalRefresh();
+A.savingGoalAdd = () => personalForm('goal');
+A.savingTxnAdd = () => personalForm('saving');
+A.pocketAdd = () => personalForm('pocket');
+A.personalTaskAdd = () => personalForm('task');
+A.savingGoalDelete = async d => { const g=PERSONAL.goals.find(x=>x.id===d.id);if(!g)return;confirmBox('Hapus target tabungan?','Riwayat transaksi untuk target ini juga akan terhapus.',async()=>{try{const {error}=await SB.from('personal_savings_goals').delete().eq('id',g.id);if(error)throw error;toast('Target dihapus.');await personalRefresh();}catch(e){toast('Gagal menghapus: '+e.message,'err');}}); };
+A.pocketDelete = d => { const x=PERSONAL.pocket.find(y=>y.id===d.id);if(!x)return;confirmBox('Hapus catatan uang?','Catatan ini akan dihapus dari riwayatmu.',async()=>{try{const {error}=await SB.from('pocket_money_entries').delete().eq('id',x.id);if(error)throw error;toast('Catatan dihapus.');await personalRefresh();}catch(e){toast('Gagal menghapus: '+e.message,'err');}}); };
+A.personalTaskDelete = d => { const x=PERSONAL.tasks.find(y=>y.id===d.id);if(!x)return;confirmBox('Hapus tugas?','Tugas ini akan dihapus dari daftar pribadimu.',async()=>{try{const {error}=await SB.from('personal_tasks').delete().eq('id',x.id);if(error)throw error;toast('Tugas dihapus.');await personalRefresh();}catch(e){toast('Gagal menghapus: '+e.message,'err');}}); };
+document.addEventListener('change', async e => { const id=e.target.dataset && e.target.dataset.taskStatus;if(!id||!U||isT()||isP())return;const status=e.target.value;if(!['Belum dikerjakan','Sedang dikerjakan','Selesai'].includes(status))return;try{const {error}=await SB.from('personal_tasks').update({status,updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',U.id);if(error)throw error;toast('Status tugas diperbarui.');await personalRefresh();}catch(err){toast('Gagal memperbarui status: '+err.message,'err');personalRefresh();} });
+
+const ANN_ACT new Set(['anadd', 'anedit', 'andel', 'anpin']), ANY = new Set(['nav', 'drawer', 'logout', 'lb', 'annreload', 'asasfile', 'kasreload', 'izreload', 'calcKey', 'calcHistoryClear', 'calcRecall']), ASAS_EDIT = new Set(['asasadd', 'asasedit', 'asasdel', 'asasreload']), KAS = new Set(['kasadd', 'kasedit', 'kasdel']);
+function allowed(act) { if (['personalReload'].includes(act)) return !!U && !isT() && !isP(); if (['savingGoalAdd','savingTxnAdd','savingGoalDelete','pocketAdd','pocketDelete','personalTaskAdd','personalTaskDelete'].includes(act)) return !!U && !isT() && !isP(); if (['aspReload'].includes(act)) return !!U && !isP(); if (['aspSubmit'].includes(act)) return !!U && !isT() && !isP(); if (['aspReply'].includes(act)) return isT(); if (act === 'pwtog') return true; if (!U) return false; if (act === 'lb') return true; if (['aladd','aledit','aldel','phadd','phdel'].includes(act)) return galCan(); if (act === 'galreload') return true; if (ANY.has(act)) return true; if (act === 'summarkbulk') return isT() || isP(); if (PADM.has(act) || ADMIN_SUMMARY.has(act)) return isP(); if (ANN_ACT.has(act) || ASAS_EDIT.has(act)) return isT() || isP(); if (isP()) return false; if (SUMB.has(act)) return true; if (SUMS.has(act)) return !isT(); if (KAS.has(act)) return canKas(); if (act === 'izme') return !isT(); return isT(); }
 document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-act]'); if (!a) return;
   const fn = A[a.dataset.act]; if (fn && !allowed(a.dataset.act)) { deny(); return; } if (fn) { try { fn(a.dataset, a, e); } catch (err) { console.error(err); toast('Terjadi kesalahan pada preview.', 'err'); } }
