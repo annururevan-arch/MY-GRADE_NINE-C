@@ -1183,41 +1183,43 @@ function pNurixAI() {
   if (!U || isP()) return '';
   return hd('NURIX.AI SUMMARY BOOK', 'Asisten belajar untuk membantu seluruh siswa IX C menyusun Summary Book.') + `
   <section class="card pad" style="margin-bottom:14px">
-    <div class="ac" style="justify-content:space-between;gap:12px;flex-wrap:wrap">
-      <div class="ac">${ic('sparkles')}<b>NURIX.AI</b></div><span class="pill">IX C EDITION</span>
+    <div class="ac" style="justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <div class="ac">${ic('sparkles')}<b>NURIX.AI</b><span class="pill">IX C</span></div>
+      <span class="mut" style="font-size:12px">Asisten belajar</span>
     </div>
-    <h3 style="margin:14px 0 6px">Belajar, pahami, lalu rangkum.</h3>
-    <p class="mut">Masukkan materi atau pilih foto halaman buku/catatan. Setelah layanan AI aktif, NURIX.AI akan membantu menyusun rangkuman yang bisa kamu periksa dan edit.</p>
-  </section>
-  <section class="card pad" style="margin-bottom:14px">
-    <h3 style="margin:0 0 10px">1. Masukkan materi</h3>
-    <label class="lbl" for="nurix-text">Teks materi atau catatan</label>
-    <textarea id="nurix-text" data-f="nurixText" rows="7" placeholder="Tempel atau ketik materi pelajaran di sini..." style="width:100%;resize:vertical"></textarea>
-    <div style="margin:14px 0 8px"><label class="lbl" for="nurix-photo">Foto halaman buku / catatan</label></div>
-    <input id="nurix-photo" type="file" accept="image/*" capture="environment" style="max-width:100%">
-    <p id="nurix-file-label" class="mut" style="font-size:12px;margin:6px 0 0">Belum ada foto yang dipilih. Batas rencana: 2 foto per hari per akun.</p>
-    <div style="margin-top:16px">
-      <label class="lbl" for="nurix-style">2. Pilih gaya rangkuman</label>
+    <div style="display:flex;justify-content:flex-start;margin-top:18px">
+      <div style="max-width:88%;background:var(--bg2);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:12px 14px">
+        <b style="font-size:13px">NURIX.AI</b>
+        <p style="margin:5px 0 0;font-size:14px">Halo! Kirim materi pelajaran atau foto halaman buku. Aku akan membantu menyusun rangkuman agar lebih mudah dipahami.</p>
+      </div>
+    </div>
+    <div style="margin-top:18px">
+      <label class="lbl" for="nurix-style">Gaya rangkuman</label>
       <select id="nurix-style" data-f="nurixStyle" style="width:100%">
         <option value="singkat" ${F.nurixStyle==='singkat'?'selected':''}>Singkat — inti materi</option>
         <option value="lengkap" ${F.nurixStyle==='lengkap'?'selected':''}>Lengkap — penjelasan terstruktur</option>
         <option value="poin" ${F.nurixStyle==='poin'?'selected':''}>Poin-poin — daftar mudah dicatat</option>
       </select>
     </div>
-    <button class="btn primary" data-act="nurixGenerate" style="width:100%;margin-top:16px">${ic('sparkles')} Buat rangkuman</button>
-    <p class="tip" style="margin-top:10px">Mesin AI dan pengiriman foto belum diaktifkan. Tombol ini belum mengirim data atau membuat rangkuman.</p>
+    <div id="nurix-file-label" class="mut" style="font-size:12px;margin-top:10px">Belum ada foto terlampir. Kuota rencana: 2 foto per hari.</div>
+    <input id="nurix-photo" type="file" accept="image/*" capture="environment" hidden>
+    <div style="display:flex;align-items:flex-end;gap:8px;margin-top:10px">
+      <button class="btn" data-act="nurixAttach" aria-label="Lampirkan foto" title="Lampirkan foto" style="width:46px;height:46px;min-width:46px;padding:0;border-radius:50%;font-size:22px">+</button>
+      <textarea id="nurix-text" data-f="nurixText" rows="2" placeholder="Tulis materi atau pertanyaan..." style="flex:1;min-width:0;resize:vertical;border-radius:18px"></textarea>
+      <button class="btn primary" data-act="nurixGenerate" aria-label="Kirim" title="Kirim" style="width:46px;height:46px;min-width:46px;padding:0;border-radius:50%">${ic('send')}</button>
+    </div>
+    <p class="tip" style="margin-top:10px">Tampilan chat sudah disiapkan. Pengiriman ke AI dan pemrosesan foto belum aktif; materi tidak dikirim ke server.</p>
   </section>
   <section class="card pad" style="margin-bottom:14px">
-    <div class="ac">${ic('file-check')}<b>3. Hasil rangkuman</b></div>
-    <p class="mut" style="font-size:13px">Area ini disiapkan agar hasil AI nantinya bisa diperiksa dan diedit sebelum disalin ke Summary Book.</p>
-    <textarea id="nurix-output" data-f="nurixOutput" rows="8" placeholder="Hasil rangkuman akan tampil di sini. Kamu juga bisa menulis atau mengedit catatan sendiri." style="width:100%;resize:vertical;margin-top:8px"></textarea>
+    <div class="ac">${ic('file-check')}<b>Area hasil rangkuman</b></div>
+    <p class="mut" style="font-size:13px">Hasil dari AI nantinya akan muncul di sini dan bisa kamu edit sebelum disalin ke Summary Book.</p>
+    <textarea id="nurix-output" data-f="nurixOutput" rows="7" placeholder="Hasil rangkuman akan muncul di sini..." style="width:100%;resize:vertical;margin-top:8px"></textarea>
     <button class="btn" data-act="nurixCopy" style="width:100%;margin-top:10px">${ic('copy')} Salin hasil</button>
   </section>
   <section class="card pad">
     <div class="ac">${ic('images')}<b>Kuota foto harian</b></div>
-    <div style="font-size:26px;font-weight:800;margin:8px 0 2px">2 foto / hari</div>
-    <p class="mut" style="font-size:13px">Rencana kuota per akun, direset pukul 00.00 WIB. Penggunaan teks direncanakan bebas.</p>
-    <p class="tip">Kuota belum berjalan. Penghitungan harus dilakukan melalui backend/database agar tidak bisa diakali dari perangkat.</p>
+    <div style="font-size:24px;font-weight:800;margin:8px 0 2px">2 foto / hari</div>
+    <p class="mut" style="font-size:13px">Rencana kuota per akun, direset pukul 00.00 WIB. Penggunaan teks direncanakan bebas. Kuota belum aktif sampai backend siap.</p>
   </section>`;
 }
 
@@ -1262,6 +1264,7 @@ const A = {
   },
   calcHistoryClear(){CALC.history=[];re();},
   calcRecall(d){const h=CALC.history[+d.id];if(h){CALC.expr=h.expr;CALC.result=h.result;CALC.error='';re();}},
+  nurixAttach() { const el = $('#nurix-photo'); if (el) el.click(); },
   nurixGenerate() {
     const textValue = (F.nurixText || '').trim();
     const photo = $('#nurix-photo') && $('#nurix-photo').files && $('#nurix-photo').files[0];
