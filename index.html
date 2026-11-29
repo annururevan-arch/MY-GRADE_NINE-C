@@ -1202,9 +1202,9 @@ function pNurixAI() {
       </select>
     </div>
     <div id="nurix-file-label" class="mut" style="font-size:12px;margin-top:10px">Belum ada foto terlampir. Kuota rencana: 2 foto per hari.</div>
-    <input id="nurix-photo" type="file" accept="image/*" capture="environment" hidden>
+    <input id="nurix-photo" type="file" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;pointer-events:none">
     <div style="display:flex;align-items:flex-end;gap:8px;margin-top:10px">
-      <button class="btn" data-act="nurixAttach" aria-label="Lampirkan foto" title="Lampirkan foto" style="width:46px;height:46px;min-width:46px;padding:0;border-radius:50%;font-size:22px">+</button>
+      <label class="btn" for="nurix-photo" aria-label="Lampirkan foto" title="Lampirkan foto" style="display:flex;align-items:center;justify-content:center;width:46px;height:46px;min-width:46px;padding:0;border-radius:50%;font-size:22px;cursor:pointer">+</label>
       <textarea id="nurix-text" data-f="nurixText" rows="2" placeholder="Tulis materi atau pertanyaan..." style="flex:1;min-width:0;resize:vertical;border-radius:18px"></textarea>
       <button class="btn primary" data-act="nurixGenerate" aria-label="Kirim" title="Kirim" style="width:46px;height:46px;min-width:46px;padding:0;border-radius:50%">${ic('send')}</button>
     </div>
