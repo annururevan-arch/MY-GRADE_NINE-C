@@ -1310,7 +1310,7 @@ function pAspirasi() {
 
 
 /* ---------- CONTACT WITH FRIENDS ---------- */
-const CHAT = { term:'', result:null, selected:null, rows:[], loading:false, error:'', channel:null, busy:false };
+const CHAT = { term:'', result:null, selected:null, rows:[], inbox:[], loading:false, error:'', channel:null, busy:false };
 const CHAT_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 function chatStop() { if (CHAT.channel && SB) { try { SB.removeChannel(CHAT.channel); } catch (_) {} } CHAT.channel=null; }
 function chatStart() {
@@ -1321,6 +1321,28 @@ function chatStart() {
       const m=payload.new||{}, c=CHAT.selected;
       if(c && ((m.sender_id===U.id && m.recipient_id===c.id)||(m.sender_id===c.id && m.recipient_id===U.id))) chatLoad(true);
     }).subscribe();
+}
+async function chatInboxLoad(silent=false) {
+  if(!U || isP() || !SB) return;
+  if(!silent) CHAT.loading=true;
+  try {
+    const q=await SB.rpc('get_chat_inbox');
+    if(q.error) throw q.error;
+    CHAT.inbox=q.data||[];
+  } catch(e) { CHAT.error=e.message||'Daftar percakapan gagal dimuat.'; }
+  finally { CHAT.loading=false; if(cur==='contact' && !CHAT.selected) re(); }
+}
+async function chatOpenInbox(d) {
+  if(!U || isP()) return deny();
+  const contact=(CHAT.inbox||[]).find(x=>x.contact_id===d.id);
+  if(!contact) return;
+  CHAT.selected={id:contact.contact_id,username:contact.username,full_name:contact.full_name,role:contact.role};
+  CHAT.result=CHAT.selected; CHAT.rows=[]; CHAT.error='';
+  await chatLoad();
+}
+function chatBack() {
+  CHAT.selected=null; CHAT.rows=[]; CHAT.error=''; F.chatMessage='';
+  chatInboxLoad(true); re();
 }
 async function chatSearch() {
   if(!U || isP()) return deny();
@@ -1361,7 +1383,7 @@ async function chatSend(form) {
   try {
     const q=await SB.from('class_messages').insert({sender_id:U.id,recipient_id:CHAT.selected.id,message});
     if(q.error) throw q.error;
-    form.reset(); F.chatMessage=''; await chatLoad(true); toast('Pesan terkirim.');
+    form.reset(); F.chatMessage=''; await chatLoad(true); await chatInboxLoad(true); toast('Pesan terkirim.');
   } catch(e) { console.error('Chat:',e); toast('Pesan gagal dikirim. Periksa koneksi dan kebijakan akses.','err'); }
   finally { CHAT.busy=false; }
 }
@@ -1369,13 +1391,22 @@ function pContact() {
   if(!U || isP()) return '';
   const c=CHAT.selected, result=CHAT.result;
   const stamp=(v)=>new Date(v).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
-  const search='<section class="card pad" style="margin-bottom:14px"><h2 style="margin-top:0">Cari kontak</h2><p class="mut">Masukkan username teman sekelas atau guru. Kamu harus mengetahui username-nya terlebih dahulu.</p><form id="chat-search" class="ac" style="gap:8px;flex-wrap:wrap"><input name="username" data-f="chatUsername" value="'+esc(F.chatUsername||'')+'" placeholder="Contoh: siswa01" autocomplete="off" maxlength="40" style="flex:1;min-width:160px"><button class="btn pri" type="submit">'+ic('search')+'Cari</button></form>'+(CHAT.loading&&!c?'<p class="mut">Mencari…</p>':'')+(CHAT.error&&!c?'<p class="mut">'+esc(CHAT.error)+'</p>':'')+(result?'<div class="ac" style="justify-content:space-between;gap:10px;margin-top:12px"><div><b>'+esc(result.full_name)+'</b><div class="mut">@'+esc(result.username)+' · '+esc(result.role==='guru'?'Guru':result.role==='bendahara'?'Bendahara':'Siswa')+'</div></div><button class="btn sec sm" type="button" data-act="chatOpen" data-id="'+esc(result.id)+'">Mulai chat</button></div>':'')+'</section>';
-  let thread='';
-  if(c) {
-    const bubbles=CHAT.rows.map(m=>'<div style="display:flex;justify-content:'+(m.sender_id===U.id?'flex-end':'flex-start')+';margin:8px 0"><div style="max-width:85%;padding:10px 12px;border-radius:14px;background:'+(m.sender_id===U.id?'var(--n100)':'var(--bg2, #f1f5f9)')+'"><div style="white-space:pre-wrap;overflow-wrap:anywhere">'+esc(m.message)+'</div><small class="mut">'+stamp(m.created_at)+'</small></div></div>').join('');
-    thread='<section class="card pad"><div class="ac" style="justify-content:space-between;gap:8px"><div><h2 style="margin:0">'+esc(c.full_name)+'</h2><small class="mut">@'+esc(c.username)+' · '+esc(c.role==='guru'?'Guru':c.role==='bendahara'?'Bendahara':'Siswa')+'</small></div><button class="btn sec sm" data-act="chatReload">Muat ulang</button></div><div style="min-height:180px;max-height:48vh;overflow:auto;margin:14px 0;padding:8px;border:1px solid var(--line);border-radius:12px">'+(CHAT.loading?'<p class="mut">Memuat percakapan…</p>':bubbles||'<p class="mut" style="text-align:center">Belum ada pesan. Mulai percakapan!</p>')+'</div>'+(CHAT.error?'<p class="mut">'+esc(CHAT.error)+'</p>':'')+'<form id="chat-send" class="ac" style="gap:8px;align-items:flex-end"><textarea name="message" data-f="chatMessage" rows="2" maxlength="2000" placeholder="Tulis pesan…" required style="flex:1;min-width:0"></textarea><button class="btn pri" type="submit" '+(CHAT.busy?'disabled':'')+'>'+ic('send')+'Kirim</button></form><p class="mut" style="font-size:12px">Percakapan ini hanya dapat dibaca oleh kedua peserta.</p></section>';
+  const roleName=(r)=>r==='guru'?'Guru':r==='bendahara'?'Bendahara':'Siswa';
+  const avatar=(name)=>esc((name||'?').trim().split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase());
+  const search='<section class="card pad chat-searchbox"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span class="chat-searchicon">'+ic('search')+'</span><div><b>Cari teman atau guru</b><div class="mut" style="font-size:12px">Cari menggunakan username</div></div></div><form id="chat-search" class="ac" style="gap:8px;flex-wrap:nowrap"><input name="username" data-f="chatUsername" value="'+esc(F.chatUsername||'')+'" placeholder="Masukkan username…" autocomplete="off" maxlength="40" style="flex:1;min-width:0"><button class="btn pri" type="submit">'+ic('search')+'Cari</button></form>'+(CHAT.loading&&!c?'<p class="mut" style="margin-top:10px">Mencari…</p>':'')+(CHAT.error&&!c?'<p class="mut" style="margin-top:10px">'+esc(CHAT.error)+'</p>':'')+(result&&!c?'<div class="chat-found"><div class="chat-avatar">'+avatar(result.full_name)+'</div><div style="flex:1;min-width:0"><b>'+esc(result.full_name)+'</b><small>@'+esc(result.username)+' · '+roleName(result.role)+'</small></div><button class="btn pri sm" type="button" data-act="chatOpen" data-id="'+esc(result.id)+'">Chat</button></div>':'')+'</section>';
+  if(!c) {
+    const items=(CHAT.inbox||[]).map(x=>'<button type="button" class="chat-inbox-item" data-act="chatOpenInbox" data-id="'+esc(x.contact_id)+'"><span class="chat-avatar">'+avatar(x.full_name)+'</span><span class="chat-inbox-copy"><b>'+esc(x.full_name)+'</b><small>@'+esc(x.username)+' · '+roleName(x.role)+'</small><span>'+esc(x.last_message||'Mulai percakapan')+'</span></span><time>'+stamp(x.last_at)+'</time></button>').join('');
+    return hd('Contact with Friends','Ruang obrolan pribadi bersama teman sekelas dan guru.')+
+      '<div class="chat-home">'+search+'<section class="card pad chat-list"><div class="chat-list-head"><h2 style="margin:0">Pesan</h2><button class="ib" type="button" data-act="chatInboxReload" aria-label="Muat ulang">'+ic('refresh-cw')+'</button></div>'+(CHAT.loading&&!items?'<p class="mut">Memuat percakapan…</p>':items||'<div class="chat-empty"><div class="chat-empty-icon">'+ic('messages-square')+'</div><b>Belum ada percakapan</b><p>Cari username teman di atas untuk memulai obrolan pertamamu.</p></div>')+'</section></div>'+
+      '<style>.chat-home{max-width:760px;margin:0 auto}.chat-searchbox{margin-bottom:14px}.chat-searchicon{width:38px;height:38px;border-radius:13px;background:var(--n50);color:var(--soft);display:grid;place-items:center}.chat-found{display:flex;align-items:center;gap:12px;padding-top:14px;margin-top:14px;border-top:1px solid var(--line)}.chat-found small{display:block;color:var(--mut);font-size:12px}.chat-list{padding:0;overflow:hidden}.chat-list-head{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}.chat-list-head h2{color:var(--navy);font-size:16px}.chat-inbox-item{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:14px 16px;background:#fff;border:0;border-bottom:1px solid var(--line);cursor:pointer}.chat-inbox-item:active,.chat-inbox-item:hover{background:var(--n50)}.chat-avatar{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#536dfe,#8558e8);color:#fff;font-weight:800;font-size:14px}.chat-inbox-copy{display:flex;flex-direction:column;min-width:0;flex:1;gap:2px}.chat-inbox-copy b{font-size:14px;color:var(--ink)}.chat-inbox-copy small{font-size:11px;color:var(--mut)}.chat-inbox-copy span{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.chat-inbox-item time{font-size:10px;color:var(--mut);white-space:nowrap}.chat-empty{text-align:center;padding:34px 20px;color:var(--mut)}.chat-empty-icon{width:58px;height:58px;border-radius:20px;margin:0 auto 12px;display:grid;place-items:center;background:var(--n50);color:var(--soft)}.chat-empty b{display:block;color:var(--navy)}.chat-empty p{font-size:12px;max-width:260px;margin:5px auto 0}</style>';
   }
-  return hd('Contact with Friends','Chat pribadi menggunakan username teman atau guru.')+search+thread;
+  const bubbles=CHAT.rows.map(m=>'<div class="chat-message-row '+(m.sender_id===U.id?'mine':'theirs')+'"><div class="chat-bubble"><div>'+esc(m.message)+'</div><small>'+stamp(m.created_at)+'</small></div></div>').join('');
+  return hd('Contact with Friends','Percakapan pribadi.')+
+    '<section class="chat-room"><header class="chat-room-head"><button class="chat-back" type="button" data-act="chatBack" aria-label="Kembali">'+ic('arrow-left')+'</button><div class="chat-avatar">'+avatar(c.full_name)+'</div><div class="chat-person"><b>'+esc(c.full_name)+'</b><small>@'+esc(c.username)+' · '+roleName(c.role)+'</small></div><button class="chat-reload" type="button" data-act="chatReload" aria-label="Muat ulang">'+ic('refresh-cw')+'</button></header>'+
+    '<div class="chat-room-body" id="chat-thread">'+(CHAT.loading?'<p class="mut" style="text-align:center">Memuat pesan…</p>':bubbles||'<div class="chat-empty"><div class="chat-empty-icon">'+ic('messages-square')+'</div><b>Mulai percakapan</b><p>Kirim pesan pertama untuk menyapa '+esc(c.full_name.split(' ')[0])+'.</p></div>')+'</div>'+
+    (CHAT.error?'<p class="chat-error">'+esc(CHAT.error)+'</p>':'')+
+    '<form id="chat-send" class="chat-composer"><textarea name="message" data-f="chatMessage" rows="1" maxlength="2000" placeholder="Ketik pesan…" required></textarea><button type="submit" aria-label="Kirim pesan" '+(CHAT.busy?'disabled':'')+'>'+ic('send')+'</button></form></section>'+
+    '<style>.chat-room{max-width:820px;margin:0 auto;border:1px solid rgba(100,116,139,.25);border-radius:20px;overflow:hidden;background:linear-gradient(160deg,#101a43,#172b55);box-shadow:0 14px 38px rgba(15,23,42,.15);color:#fff}.chat-room-head{display:flex;align-items:center;gap:12px;padding:14px 16px;background:rgba(7,16,43,.55);border-bottom:1px solid rgba(255,255,255,.1)}.chat-back,.chat-reload{border:0;background:rgba(255,255,255,.1);color:#fff;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;cursor:pointer}.chat-person{min-width:0;flex:1}.chat-person b{display:block;font-size:14px}.chat-person small{color:#b9c4e4;font-size:11px}.chat-room-body{height:min(58vh,560px);min-height:300px;overflow-y:auto;padding:16px 13px;background:radial-gradient(ellipse at bottom left,rgba(48,91,160,.32),transparent 55%)}.chat-message-row{display:flex;margin:9px 0}.chat-message-row.mine{justify-content:flex-end}.chat-message-row.theirs{justify-content:flex-start}.chat-bubble{max-width:min(82%,440px);padding:10px 13px 7px;border-radius:18px;box-shadow:0 3px 10px rgba(0,0,0,.1);overflow-wrap:anywhere;white-space:pre-wrap;font-size:14px}.mine .chat-bubble{background:linear-gradient(135deg,#5865ed,#8656e8);color:#fff;border-bottom-right-radius:5px}.theirs .chat-bubble{background:#f3f5fc;color:#24304d;border-bottom-left-radius:5px}.chat-bubble small{display:block;text-align:right;font-size:10px;margin-top:5px;opacity:.72}.chat-composer{display:flex;align-items:flex-end;gap:9px;padding:12px;background:rgba(7,16,43,.65);border-top:1px solid rgba(255,255,255,.1)}.chat-composer textarea{flex:1;min-width:0;max-height:110px;resize:none;border-radius:22px;background:#fff;color:#18233f;border:0;padding:12px 15px;min-height:44px}.chat-composer button{width:46px;height:46px;flex:none;border:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#5865ed,#8656e8);color:#fff;cursor:pointer}.chat-error{padding:6px 14px;color:#fecaca;background:#3b1d38;font-size:12px}.chat-room .chat-empty{color:#c3cbe4}.chat-room .chat-empty b{color:#fff}.chat-room .chat-empty-icon{background:rgba(255,255,255,.1);color:#c8d2ff}@media(max-width:420px){.chat-room{border-radius:16px;margin:0 -2px}.chat-room-body{height:56vh;min-height:280px;padding:12px 9px}.chat-room-head{padding:12px}.chat-bubble{font-size:13px}}</style>';
 }
 
 const pages = { contact: pContact, tabungan: pTabungan, uang_jajan: pUangJajan, tugas_pribadi: pTugasPribadi, aspirasi: pAspirasi, summary_mass: pSummaryMass, dash: pDash, profil: pProfil, struktur: pStruktur, jadwal: pJadwal, galeri: pGaleri, album: pAlbum, summary: pSummary, nurix_ai: pNurixAI, asas: pAsas, bta: pBta, kas: pKas, izin: pIzin, kalkulator: pCalculator, siswa: pSiswa, pengumuman: pPengumuman, pengaturan: pPengaturan, akun: pAkun };
@@ -1391,7 +1422,7 @@ function render() {
   const changed = p !== cur || ARG !== (arg || '');
   cur = p; ARG = arg || '';
   app.innerHTML = shell(pages[p]());
-  if (changed && p === 'contact') chatStart();
+  if (changed && p === 'contact') { chatStart(); if(!CHAT.selected) chatInboxLoad(true); }
   if (changed && p !== 'contact') chatStop();
   /* Saat guru membuka halaman Izin HP, selalu sinkronkan ulang data dari Supabase agar tanggal/status terbaru tidak tertahan di cache. */
   if (changed && p === 'izin' && isT() && SB && U) phoneLoad(true);
@@ -1406,6 +1437,9 @@ const A = {
 
   async chatSearch() { await chatSearch(); },
   async chatOpen(d) { await chatOpen(d); },
+  async chatOpenInbox(d) { await chatOpenInbox(d); },
+  chatBack() { chatBack(); },
+  async chatInboxReload() { await chatInboxLoad(); },
   async chatReload() { await chatLoad(); },
   async chatSend(form) { await chatSend(form); },
 
