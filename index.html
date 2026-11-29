@@ -1319,7 +1319,7 @@ function chatStart() {
   CHAT.channel = SB.channel('class-messages-'+U.id)
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'class_messages'},(payload)=>{
       const m=payload.new||{}, c=CHAT.selected;
-      if(c && ((m.sender_id===U.id && m.recipient_id===c.id)||(m.sender_id===c.id && m.recipient_id===U.id))) chatLoad(true);
+      if(c && ((m.sender_id===U.id && m.recipient_id===c.id)||(m.sender_id===c.id && m.recipient_id===U.id))) chatLoad(true); else if(!c) chatInboxLoad(true);
     }).subscribe();
 }
 async function chatInboxLoad(silent=false) {
