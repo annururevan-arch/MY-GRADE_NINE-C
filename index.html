@@ -1569,18 +1569,6 @@ async function bookSave(form) {
     BOOKS.ready = false; BOOKS.loading = false; await bookLoad(); toast('Buku berhasil disimpan di perangkat ini.'); 
   } catch(e) { console.error('Rak Buku:',e); toast('Gagal menyimpan buku: '+(e.message||'Penyimpanan tidak tersedia.'),'err'); }
 }
-A.bookOpen = async d => {
-  try { const b = BOOKS.items.find(x=>x.id===d.id); if(!b || b.user_id!==String(U.id)) return deny(); if(BOOKS.preview && BOOKS.preview.url) URL.revokeObjectURL(BOOKS.preview.url); BOOKS.preview={...b,url:URL.createObjectURL(b.blob)}; re(); }
-  catch(e) { toast('Buku tidak dapat dibuka.','err'); }
-};
-A.bookClose = () => { if(BOOKS.preview && BOOKS.preview.url) URL.revokeObjectURL(BOOKS.preview.url); BOOKS.preview=null; re(); };
-A.bookDelete = async d => {
-  const b=BOOKS.items.find(x=>x.id===d.id); if(!b || b.user_id!==String(U.id)) return deny();
-  if(!window.confirm('Hapus "'+b.title+'" dari Rak Buku di perangkat ini?')) return;
-  try { if(BOOKS.preview && BOOKS.preview.id===b.id) { URL.revokeObjectURL(BOOKS.preview.url); BOOKS.preview=null; } await bookRemove(b.id); BOOKS.ready=false; await bookLoad(); toast('Buku dihapus dari Rak Buku.'); }
-  catch(e) { toast('Gagal menghapus buku: '+e.message,'err'); }
-};
-
 function pNurixGames(){return hd('NURIX CLASS GAMES','Pusat game kelas IX C. Pilih game untuk bermain saat sudah tersedia.')+'<section class="card pad"><div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">'+ic('gamepad-2')+'<div><h2 style="margin:0">NURIX CLASS GAMES</h2><p class="mut" style="margin:3px 0 0">One class. Many games. One leaderboard.</p></div></div><div class="grid cards"><article class="card pad"><h3>Obby Rush</h3><p class="mut">Game rintangan dan ketangkasan.</p>'+bd('Dalam pengembangan','info')+'</article><article class="card pad"><h3>Quiz Battle</h3><p class="mut">Tantangan kuis pengetahuan.</p>'+bd('Dalam pengembangan','info')+'</article><article class="card pad"><h3>Snake Arena</h3><p class="mut">Game ular dengan tantangan skor.</p>'+bd('Dalam pengembangan','info')+'</article><article class="card pad"><h3>Block Blast</h3><p class="mut">Puzzle menyusun balok.</p>'+bd('Dalam pengembangan','info')+'</article><article class="card pad"><h3>TANJAK RAYA</h3><p class="mut">Game kendaraan melewati tanjakan dan medan berbukit.</p>'+bd('Dalam pengembangan','info')+'</article></div><p class="tip" style="margin-top:16px">Game akan ditambahkan bertahap. Fitur bermain, room multiplayer, dan leaderboard belum diaktifkan.</p></section>';}
 
 
@@ -1763,6 +1751,18 @@ const A = {
   asasfile(d) { const row = ASASM.rows.find((x) => String(x.id) === String(d.id)); if (row && row.signed_url) window.open(row.signed_url, '_blank', 'noopener'); },
   annreload() { ANN.err = ''; ANN.loading = false; annLoad(); re(); },
 };
+A.bookOpen = async d => {
+  try { const b = BOOKS.items.find(x=>x.id===d.id); if(!b || b.user_id!==String(U.id)) return deny(); if(BOOKS.preview && BOOKS.preview.url) URL.revokeObjectURL(BOOKS.preview.url); BOOKS.preview={...b,url:URL.createObjectURL(b.blob)}; re(); }
+  catch(e) { toast('Buku tidak dapat dibuka.','err'); }
+};
+A.bookClose = () => { if(BOOKS.preview && BOOKS.preview.url) URL.revokeObjectURL(BOOKS.preview.url); BOOKS.preview=null; re(); };
+A.bookDelete = async d => {
+  const b=BOOKS.items.find(x=>x.id===d.id); if(!b || b.user_id!==String(U.id)) return deny();
+  if(!window.confirm('Hapus "'+b.title+'" dari Rak Buku di perangkat ini?')) return;
+  try { if(BOOKS.preview && BOOKS.preview.id===b.id) { URL.revokeObjectURL(BOOKS.preview.url); BOOKS.preview=null; } await bookRemove(b.id); BOOKS.ready=false; await bookLoad(); toast('Buku dihapus dari Rak Buku.'); }
+  catch(e) { toast('Gagal menghapus buku: '+e.message,'err'); }
+};
+
 /* ---------- LOGIN, SESI, MANAJEMEN AKUN ---------- */
 const SESSION_MS = 8 * 3600e3, SK = 'mgnc.session', FAILS = {};
 const store = { get() { try { return JSON.parse(sessionStorage.getItem(SK) || 'null'); } catch (_) { return null; } }, set(v) { try { sessionStorage.setItem(SK, JSON.stringify(v)); } catch (_) {} }, clear() { try { sessionStorage.removeItem(SK); } catch (_) {} } };
