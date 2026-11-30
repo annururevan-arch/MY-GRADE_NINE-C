@@ -1580,7 +1580,15 @@ const pages = { tabel_periodik: pTabelPeriodik, rak_buku: pRakBuku, nurix_games:
 function render() {
   const app = $('#app'); document.body.classList.toggle('isapp', !!U);
   const [p0, arg] = location.hash.slice(2).split('/');
-  if (!U) { cur = 'login'; app.innerHTML = pLogin(); return; }
+  if (!U) {
+    cur = 'login';
+    try { app.innerHTML = pLogin(); }
+    catch (err) {
+      console.error('MY GRADE NINE C login render error:', err);
+      app.innerHTML = `<main style="min-height:100vh;display:grid;place-items:center;padding:22px;background:#080b26;color:#fff"><section style="width:min(100%,460px);padding:24px;border:1px solid #34416d;border-radius:18px;background:#11183a"><h2 style="margin:0 0 10px">MY GRADE NINE C</h2><p style="margin:0 0 12px">Halaman login mengalami kendala saat ditampilkan.</p><p style="font-size:12px;overflow-wrap:anywhere;color:#c3cbe4">Detail: ${esc(err && err.message ? err.message : 'Kesalahan tampilan')}</p><button type="button" onclick="location.reload()" style="margin-top:14px;padding:12px 18px;border:0;border-radius:10px;background:#6878ff;color:white;font-weight:700">Muat ulang</button></section></main>`;
+    }
+    return;
+  }
   const ok = NAVS[navKey()].map((x) => x[0]).concat(['album'], isP() ? [] : ['pengumuman']);
   if (p0 && !ok.includes(p0) && pages[p0]) { setHash(isP() ? '#/akun' : '#/dash'); toast('Anda tidak memiliki akses ke halaman tersebut.', 'err'); }
   const p = ok.includes(p0) ? p0 : (isP() ? 'akun' : 'dash');
