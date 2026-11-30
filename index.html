@@ -109,6 +109,12 @@ a.stat{display:block}a.stat:hover{transform:translateY(-2px)}
 .ann b,.ann p,.annx h2,.annx p{overflow-wrap:anywhere}.annx>div>div:first-child{min-width:0}
 @media(max-width:420px){.asas .cd b{font-size:20px}}
 .lgl{display:flex;justify-content:space-between;gap:10px;padding:6px 0;color:#475569;font-size:13px}.lgl small{color:#94a3b8;white-space:nowrap}
+/* Perbaikan tampilan login HP: cegah baris grid meregang hingga mendorong form ke bawah layar */
+@media(max-width:899px){
+ .lg2{min-height:100svh;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;align-content:start}
+ .lp{min-height:320px}
+ .lf{min-height:340px;padding:22px 18px 34px}
+}
 /* login */
 .lg2{min-height:100vh;display:grid}
 @media(min-width:900px){.lg2{grid-template-columns:1.1fr 1fr}}
