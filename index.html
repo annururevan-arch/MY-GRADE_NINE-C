@@ -1587,7 +1587,13 @@ function render() {
   if (p !== cur) { F = {}; }
   const changed = p !== cur || ARG !== (arg || '');
   cur = p; ARG = arg || '';
-  app.innerHTML = shell(pages[p]());
+  try {
+    app.innerHTML = shell(pages[p]());
+  } catch (err) {
+    console.error('MY GRADE NINE C render error:', err);
+    app.innerHTML = `<main style="max-width:560px;margin:10vh auto;padding:24px"><section class="card pad"><div style="font-size:32px;margin-bottom:10px">⚠️</div><h2 style="color:var(--navy)">Halaman belum berhasil dimuat</h2><p class="mut" style="margin:10px 0">Website mengalami kendala saat menampilkan halaman. Sesi akun tetap tersimpan.</p><p class="mut" style="font-size:12px;overflow-wrap:anywhere">Detail: ${esc(err && err.message ? err.message : 'Kesalahan tampilan tidak diketahui')}</p><div class="ac" style="margin-top:16px"><button class="btn pri" type="button" onclick="location.reload()">Coba muat ulang</button><a class="btn sec" href="#/dash">Kembali ke Dashboard</a></div></section></main>`;
+    return;
+  }
   if (changed && p === 'rak_buku') { BOOKS.ready = false; BOOKS.error = ''; bookLoad(); }
   if (changed && p === 'contact') { chatStart(); if(!CHAT.selected) chatInboxLoad(true); }
   if (changed && p !== 'contact') chatStop();
