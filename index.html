@@ -221,10 +221,9 @@ code{background:rgba(255,255,255,.1);color:#dbe2ff}
 </style>
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><main style="min-height:100vh;display:grid;place-items:center;padding:24px;color:#fff;text-align:center"><div><b>MY GRADE NINE C</b><p style="margin-top:8px">Memuat halaman…</p></div></main></div>
 <div id="toasts" aria-live="polite"></div>
 <noscript><p style="padding:24px">Preview ini membutuhkan JavaScript aktif di browser.</p></noscript>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 'use strict';
 /* MY GRADE NINE C — HTML Preview. Semua data adalah SIMULASI/DEMO di memori browser (hilang saat halaman dimuat ulang). */
@@ -2107,7 +2106,12 @@ const SB_URL = 'https://tenyjlwfvbqushjjmjgo.supabase.co', SB_ANON = 'sb_publish
 const keyRole = (k) => { try { return JSON.parse(atob(k.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role || ''; } catch (_) { return ''; } };
 const SB_KEY_BAD = /^sb_secret_/.test(SB_ANON) || keyRole(SB_ANON) === 'service_role'; /* kunci rahasia di browser = ditolak */
 if (SB_KEY_BAD) console.error('Kunci rahasia terdeteksi di HTML. Hapus dan pakai anon/publishable key.');
-const SB = (!SB_KEY_BAD && window.supabase && SB_ANON !== 'ISI_ANON_KEY_DI_SINI') ? window.supabase.createClient(SB_URL, SB_ANON, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } }) : null;
+let SB = null;
+function initSupabaseClient() {
+  if (SB_KEY_BAD || !window.supabase || SB_ANON === "ISI_ANON_KEY_DI_SINI") return false;
+  SB = window.supabase.createClient(SB_URL, SB_ANON, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+  return true;
+}
 const ROLE_MAP = { guru: 'wali_kelas', siswa: 'siswa', bendahara: 'bendahara', pengelola: 'pengelola' }; /* 'wali_kelas' = peran Guru di kode lama */
 const isP = () => !!U && U.role === 'pengelola';
 const navKey = () => (isP() ? 'admin' : isT() ? 'teacher' : 'student');
@@ -2469,10 +2473,19 @@ document.addEventListener('change', (e) => {
   if (e.target.id !== 'sumper' || !U) return; SUMM.pid = e.target.value;
   if (isT()) { SUMM.loaded = false; re(); } else { SUMM.draft = new Set(SUMM.mine[SUMM.pid] || []); re(); }
 });
-bootSession();
-const hasStored = !!SB && Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k));
+const hasStored = Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k));
 if (!U && !hasStored) setHash('#/login');
-if (!hasStored) render();
+render();
+function loadSupabaseWithoutBlockingApp() {
+  if (initSupabaseClient()) { bootSession(); return; }
+  const script = document.createElement("script");
+  script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
+  script.async = true;
+  script.onload = () => { if (initSupabaseClient()) bootSession(); else console.error("Supabase client gagal disiapkan."); };
+  script.onerror = () => { console.error("Pustaka koneksi server tidak dapat dimuat. Halaman login tetap tersedia."); };
+  document.head.appendChild(script);
+}
+loadSupabaseWithoutBlockingApp();
 
 </script>
 <script async src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
