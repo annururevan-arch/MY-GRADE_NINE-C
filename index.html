@@ -2151,13 +2151,20 @@ function netScreen() {
 async function bootSession() {
   if (!SB) return render();
   NETFAIL = false; watchAuth();
-  $('#app').innerHTML = '<p class="mut" style="padding:48px;text-align:center">Memuat…</p>';
-  let st;
+  $('#app').innerHTML = '<p class="mut" style="padding:48px;text-align:center">Memeriksa sesi…</p>';
+  let st = 'net';
   try {
-    const { data, error } = await SB.auth.getSession();
-    if (error) st = isNet(error) ? 'net' : 'bad';
-    else if (!data.session) st = 'none';
-    else { const ok = await loadProfile(); st = ok ? 'ok' : ok === false ? 'bad' : 'net'; }
+    const result = await Promise.race([
+      (async () => {
+        const { data, error } = await SB.auth.getSession();
+        if (error) return isNet(error) ? 'net' : 'bad';
+        if (!data.session) return 'none';
+        const ok = await loadProfile();
+        return ok ? 'ok' : ok === false ? 'bad' : 'net';
+      })(),
+      new Promise(resolve => setTimeout(() => resolve('net'), 10000))
+    ]);
+    st = result;
   } catch (_) { st = 'net'; }
   if (st === 'net') return netScreen();
   if (st === 'bad') { try { await SB.auth.signOut(); } catch (_) {} wipeLocalAuth(); U = null; }
@@ -2477,11 +2484,11 @@ const hasStored = Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.tes
 if (!U && !hasStored) setHash('#/login');
 render();
 function loadSupabaseWithoutBlockingApp() {
-  if (initSupabaseClient()) { bootSession(); return; }
+  if (initSupabaseClient()) { if (hasStored) bootSession(); else render(); return; }
   const script = document.createElement("script");
   script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js";
   script.async = true;
-  script.onload = () => { if (initSupabaseClient()) bootSession(); else console.error("Supabase client gagal disiapkan."); };
+  script.onload = () => { if (initSupabaseClient()) { if (hasStored) bootSession(); else render(); } else console.error("Supabase client gagal disiapkan."); };
   script.onerror = () => { console.error("Pustaka koneksi server tidak dapat dimuat. Halaman login tetap tersedia."); };
   document.head.appendChild(script);
 }
