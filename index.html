@@ -233,7 +233,7 @@ code{background:rgba(255,255,255,.1);color:#dbe2ff}
   }
   window.addEventListener('error',function(e){show(e.message||'Kesalahan JavaScript');});
   window.addEventListener('unhandledrejection',function(e){show(e.reason&&e.reason.message||'Proses aplikasi gagal');});
-  setTimeout(function(){show('Aplikasi belum selesai dijalankan oleh browser. Periksa koneksi atau pemuatan file JavaScript.');},12000);
+  setTimeout(function(){if(!window.__APP_BOOTED)show('Aplikasi belum selesai dijalankan oleh browser. Periksa koneksi atau pemuatan file JavaScript.');},12000);
 })();
 </script>
 <script>
@@ -2507,6 +2507,7 @@ function loadSupabaseWithoutBlockingApp() {
   document.head.appendChild(script);
 }
 loadSupabaseWithoutBlockingApp();
+window.__APP_BOOTED = true;
 
 </script>
 <script async src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
