@@ -3,6 +3,11 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val releaseStoreFile = System.getenv("RELEASE_STORE_FILE")
+val releaseStorePassword = System.getenv("RELEASE_STORE_PASSWORD")
+val releaseKeyAlias = System.getenv("RELEASE_KEY_ALIAS")
+val releaseKeyPassword = System.getenv("RELEASE_KEY_PASSWORD")
+
 android {
     namespace = "id.ninthgradec.champions"
     compileSdk = 35
@@ -15,11 +20,30 @@ android {
         versionName = "1.0.0"
     }
 
+    signingConfigs {
+        if (!releaseStoreFile.isNullOrBlank() &&
+            !releaseStorePassword.isNullOrBlank() &&
+            !releaseKeyAlias.isNullOrBlank() &&
+            !releaseKeyPassword.isNullOrBlank()
+        ) {
+            create("permanentRelease") {
+                storeFile = file(releaseStoreFile)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Temporary signing for the first class-distribution test.
-            // Configure a private upload key before publishing stable updates.
-            signingConfig = signingConfigs.getByName("debug")
+            // The workflow supplies the private keystore through GitHub Actions secrets.
+            // Until then, use the debug key only for local/testing builds.
+            signingConfig = if (signingConfigs.findByName("permanentRelease") != null) {
+                signingConfigs.getByName("permanentRelease")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             isMinifyEnabled = false
         }
     }
