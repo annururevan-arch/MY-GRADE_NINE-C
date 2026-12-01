@@ -31,7 +31,26 @@ jobs:
         working-directory: android-webview
         run: gradle assembleDebug
 
-      - name: Build release APK
+      - name: Prepare permanent release signing key
+        working-directory: android-webview
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "Permanent signing secrets are not configured."
+            echo "Add ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, and ANDROID_KEY_PASSWORD in repository Actions secrets."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > app/release-key.jks
+          echo "RELEASE_STORE_FILE=$GITHUB_WORKSPACE/android-webview/app/release-key.jks" >> "$GITHUB_ENV"
+          echo "RELEASE_STORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "RELEASE_KEY_ALIAS=$KEY_ALIAS" >> "$GITHUB_ENV"
+          echo "RELEASE_KEY_PASSWORD=$KEY_PASSWORD" >> "$GITHUB_ENV"
+
+      - name: Build permanently signed release APK
         working-directory: android-webview
         run: gradle assembleRelease
 
@@ -42,7 +61,7 @@ jobs:
           path: android-webview/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
-      - name: Upload release APK
+      - name: Upload permanently signed release APK
         uses: actions/upload-artifact@v4
         with:
           name: ninth-grade-c-champions-release-apk
