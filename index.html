@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#142B4A">
-<title>MY GRADE NINE C — Preview (Simulasi)</title>
+<title>NINTH GRADE C - CHAMPIONS — Preview (Simulasi)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -221,7 +221,7 @@ code{background:rgba(255,255,255,.1);color:#dbe2ff}
 </style>
 </head>
 <body>
-<div id="app"><main style="min-height:100vh;display:grid;place-items:center;padding:24px;color:#fff;text-align:center"><div><b>MY GRADE NINE C</b><p style="margin-top:8px">Memuat halaman…</p></div></main></div>
+<div id="app"><main style="min-height:100vh;display:grid;place-items:center;padding:24px;color:#fff;text-align:center"><div><b>NINTH GRADE C - CHAMPIONS</b><p style="margin-top:8px">Memuat halaman…</p></div></main></div>
 <div id="toasts" aria-live="polite"></div>
 <noscript><p style="padding:24px">Preview ini membutuhkan JavaScript aktif di browser.</p></noscript>
 <script>
@@ -229,7 +229,7 @@ code{background:rgba(255,255,255,.1);color:#dbe2ff}
   var app=document.getElementById('app'), finished=false;
   function show(msg){
     if(finished||!app)return; finished=true;
-    app.innerHTML='<main style="min-height:100vh;display:grid;place-items:center;padding:22px;background:#080b26;color:#fff;font:14px Arial"><section style="max-width:460px;padding:22px;border:1px solid #435078;border-radius:16px;background:#111936"><h2 style="margin:0 0 10px">MY GRADE NINE C</h2><p style="margin:0 0 10px">Aplikasi berhenti saat memulai.</p><p style="font-size:12px;overflow-wrap:anywhere;color:#cbd5e1">'+String(msg||'Waktu pemuatan habis').replace(/[&<>"]/g,function(x){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]})+'</p><button onclick="location.reload()" style="margin-top:14px;padding:12px 18px;border:0;border-radius:9px;background:#6d7cff;color:white;font-weight:bold">Muat ulang</button></section></main>';
+    app.innerHTML='<main style="min-height:100vh;display:grid;place-items:center;padding:22px;background:#080b26;color:#fff;font:14px Arial"><section style="max-width:460px;padding:22px;border:1px solid #435078;border-radius:16px;background:#111936"><h2 style="margin:0 0 10px">NINTH GRADE C - CHAMPIONS</h2><p style="margin:0 0 10px">Aplikasi berhenti saat memulai.</p><p style="font-size:12px;overflow-wrap:anywhere;color:#cbd5e1">'+String(msg||'Waktu pemuatan habis').replace(/[&<>"]/g,function(x){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]})+'</p><button onclick="location.reload()" style="margin-top:14px;padding:12px 18px;border:0;border-radius:9px;background:#6d7cff;color:white;font-weight:bold">Muat ulang</button></section></main>';
   }
   window.addEventListener('error',function(e){show(e.message||'Kesalahan JavaScript');});
   window.addEventListener('unhandledrejection',function(e){show(e.reason&&e.reason.message||'Proses aplikasi gagal');});
@@ -238,7 +238,7 @@ code{background:rgba(255,255,255,.1);color:#dbe2ff}
 </script>
 <script>
 'use strict';
-/* MY GRADE NINE C — HTML Preview. Semua data adalah SIMULASI/DEMO di memori browser (hilang saat halaman dimuat ulang). */
+/* NINTH GRADE C - CHAMPIONS — HTML Preview. Semua data adalah SIMULASI/DEMO di memori browser (hilang saat halaman dimuat ulang). */
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const TZ = 'Asia/Jakarta';
@@ -571,7 +571,7 @@ function shell(inner) {
   const items = NAVS[navKey()], on = (k) => (cur === k || (cur === 'album' && k === 'galeri') ? 'on' : '');
   const nav = `<nav class="nv" aria-label="Navigasi utama">${items.map(([k, l, i]) => `<a href="#/${k}" data-act="nav" class="${on(k)}"${on(k) ? ' aria-current="page"' : ''}>${ic(i)}<span>${l}</span></a>`).join('')}<button class="lo" data-act="logout">${ic('logout')}Logout</button></nav>`;
   const who = `<div class="who">${esc(U.name)}<small>${esc(roleText())}</small></div>`;
-  const brand = `<div class="brand"><span>MY GRADE NINE C<small style="display:block;font-weight:500;font-size:11px;color:var(--n200)">${esc(S.profil.cls)} · ${esc(S.profil.school)}</small></span></div>`;
+  const brand = `<div class="brand"><span>NINTH GRADE C - CHAMPIONS<small style="display:block;font-weight:500;font-size:11px;color:var(--n200)">${esc(S.profil.cls)} · ${esc(S.profil.school)}</small></span></div>`;
   const bn = isP() ? [['akun', 'Akun', 'key'], ['pengaturan', 'Pengaturan', 'settings']] : isT() ? [['dash', 'Beranda', 'home'], ['siswa', 'Siswa', 'users'], ['izin', 'Izin HP', 'phone'], ['kas', 'Kas', 'wallet']] : [['dash', 'Beranda', 'home'], ['jadwal', 'Jadwal', 'calendar'], ['izin', 'Izin HP', 'phone'], ['kas', 'Kas', 'wallet']];
   return `<div class="${F._drawer ? 'open' : ''}" id="shell"><aside class="side">${brand}${nav}${who}</aside>
   <header class="top">${brand}<button class="ib" data-act="drawer" aria-label="Buka menu">${ic('menu')}</button></header>
@@ -1590,8 +1590,8 @@ function render() {
     cur = 'login';
     try { app.innerHTML = pLogin(); }
     catch (err) {
-      console.error('MY GRADE NINE C login render error:', err);
-      app.innerHTML = `<main style="min-height:100vh;display:grid;place-items:center;padding:22px;background:#080b26;color:#fff"><section style="width:min(100%,460px);padding:24px;border:1px solid #34416d;border-radius:18px;background:#11183a"><h2 style="margin:0 0 10px">MY GRADE NINE C</h2><p style="margin:0 0 12px">Halaman login mengalami kendala saat ditampilkan.</p><p style="font-size:12px;overflow-wrap:anywhere;color:#c3cbe4">Detail: ${esc(err && err.message ? err.message : 'Kesalahan tampilan')}</p><button type="button" onclick="location.reload()" style="margin-top:14px;padding:12px 18px;border:0;border-radius:10px;background:#6878ff;color:white;font-weight:700">Muat ulang</button></section></main>`;
+      console.error('NINTH GRADE C - CHAMPIONS login render error:', err);
+      app.innerHTML = `<main style="min-height:100vh;display:grid;place-items:center;padding:22px;background:#080b26;color:#fff"><section style="width:min(100%,460px);padding:24px;border:1px solid #34416d;border-radius:18px;background:#11183a"><h2 style="margin:0 0 10px">NINTH GRADE C - CHAMPIONS</h2><p style="margin:0 0 12px">Halaman login mengalami kendala saat ditampilkan.</p><p style="font-size:12px;overflow-wrap:anywhere;color:#c3cbe4">Detail: ${esc(err && err.message ? err.message : 'Kesalahan tampilan')}</p><button type="button" onclick="location.reload()" style="margin-top:14px;padding:12px 18px;border:0;border-radius:10px;background:#6878ff;color:white;font-weight:700">Muat ulang</button></section></main>`;
     }
     return;
   }
@@ -1604,7 +1604,7 @@ function render() {
   try {
     app.innerHTML = shell(pages[p]());
   } catch (err) {
-    console.error('MY GRADE NINE C render error:', err);
+    console.error('NINTH GRADE C - CHAMPIONS render error:', err);
     app.innerHTML = `<main style="max-width:560px;margin:10vh auto;padding:24px"><section class="card pad"><div style="font-size:32px;margin-bottom:10px">⚠️</div><h2 style="color:var(--navy)">Halaman belum berhasil dimuat</h2><p class="mut" style="margin:10px 0">Website mengalami kendala saat menampilkan halaman. Sesi akun tetap tersimpan.</p><p class="mut" style="font-size:12px;overflow-wrap:anywhere">Detail: ${esc(err && err.message ? err.message : 'Kesalahan tampilan tidak diketahui')}</p><div class="ac" style="margin-top:16px"><button class="btn pri" type="button" onclick="location.reload()">Coba muat ulang</button><a class="btn sec" href="#/dash">Kembali ke Dashboard</a></div></section></main>`;
     return;
   }
@@ -1823,7 +1823,7 @@ async function doLogin(form) {
   enterApp(un);
 }
 function pLogin() {
-  return `<div class="lg2"><section class="lp"><div class="hero-char" aria-hidden="true"></div><div class="brand"><span class="logo" style="width:48px;height:48px;border-radius:14px;font-size:13px" aria-hidden="true">IX C</span>MY GRADE NINE C</div><div><div class="big" aria-hidden="true">IX C</div><h1>ONE CLASS, ONE DIGITAL HOME</h1><p>Pusat administrasi dan informasi kelas IX C SMP Muhammadiyah 1 Gombong.</p></div><p style="font-size:12px;margin:0">SMP Muhammadiyah 1 Gombong</p></section>
+  return `<div class="lg2"><section class="lp"><div class="hero-char" aria-hidden="true"></div><div class="brand"><span class="logo" style="width:48px;height:48px;border-radius:14px;font-size:13px" aria-hidden="true">IX C</span>NINTH GRADE C - CHAMPIONS</div><div><div class="big" aria-hidden="true">IX C</div><h1>ONE CLASS, ONE DIGITAL HOME</h1><p>Pusat administrasi dan informasi kelas IX C SMP Muhammadiyah 1 Gombong.</p></div><p style="font-size:12px;margin:0">SMP Muhammadiyah 1 Gombong</p></section>
   <section class="lf"><div><h2>Selamat Datang!</h2><p class="mut" style="margin-top:4px">Silakan masuk menggunakan akun Anda.</p>
   <form id="lf" novalidate style="margin-top:22px"><div id="lerr" class="note lerr" role="alert" hidden></div>
   <div class="fld"><label class="lb" for="u">Username</label><input id="u" name="username" type="text" inputmode="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Masukkan username"></div>
