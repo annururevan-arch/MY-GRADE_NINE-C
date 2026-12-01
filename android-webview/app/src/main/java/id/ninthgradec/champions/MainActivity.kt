@@ -2,6 +2,7 @@ package id.ninthgradec.champions
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -12,11 +13,9 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import androidx.activity.OnBackPressedCallback
-import androidx.activity.ComponentActivity
 import androidx.core.content.ContextCompat
 
-class MainActivity : ComponentActivity() {
+class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var fileCallback: ValueCallback<Array<Uri>>? = null
     private var pendingWebPermission: PermissionRequest? = null
@@ -114,11 +113,7 @@ class MainActivity : ComponentActivity() {
             webView.restoreState(savedInstanceState)
         }
 
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                if (webView.canGoBack()) webView.goBack() else finish()
-            }
-        })
+        // Back navigation is handled by onBackPressed below.
     }
 
     @Deprecated("Deprecated in Android, retained for WebView file and media permission callbacks")
@@ -134,7 +129,7 @@ class MainActivity : ComponentActivity() {
     @Deprecated("Deprecated in Android, retained for compatibility with WebView permission callbacks")
     override fun onRequestPermissionsResult(
         requestCode: Int,
-        permissions: Array<String>,
+        permissions: Array<out String>,
         grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
@@ -148,6 +143,11 @@ class MainActivity : ComponentActivity() {
             pendingWebPermission = null
             pendingAndroidPermissions = emptyArray()
         }
+    }
+
+    @Deprecated("Deprecated in Android, retained for WebView navigation")
+    override fun onBackPressed() {
+        if (::webView.isInitialized && webView.canGoBack()) webView.goBack() else super.onBackPressed()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
