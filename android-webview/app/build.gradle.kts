@@ -17,6 +17,9 @@ android {
 
     buildTypes {
         release {
+            // Temporary signing for the first class-distribution test.
+            // Configure a private upload key before publishing stable updates.
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false
         }
     }
