@@ -1595,7 +1595,7 @@ async function eraporLoadStudents() {
   if (!SB || !isT() || ERAPOR.loading) return;
   ERAPOR.loading = true; ERAPOR.error = '';
   try {
-    const { data, error } = await SB.from('profiles').select('id,full_name,username,student_no').eq('role','siswa').order('full_name',{ascending:true});
+    const { data, error } = await SB.from('profiles').select('id,full_name').eq('role','siswa').order('full_name',{ascending:true});
     if (error) throw error;
     ERAPOR.students = data || [];
     if (!ERAPOR.selected && ERAPOR.students.length) ERAPOR.selected = ERAPOR.students[0].id;
