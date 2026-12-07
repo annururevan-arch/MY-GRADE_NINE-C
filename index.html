@@ -1583,13 +1583,17 @@ function pTabelPeriodik(){return hd('Tabel Periodik','Jelajahi 118 unsur berdasa
 
 
 /* ---------- E-RAPOR: CATATAN WALI KELAS ---------- */
-const ERAPOR = { students: null, loading: false, error: '', selected: '', year: '2026/2027', semester: 'ganjil', period: null, periodLoading: false, periodError: '', periodYear: '2026/2027', periodSemester: 'ganjil', rating: 'Baik', strengths: [], improvements: [], mode: 'auto', length: 'lengkap', note: '', saved: null, busy: false, archiveRows: [], archiveLoading: false, archiveError: '' };
+const ERAPOR = { students: null, loading: false, error: '', selected: '', year: '2026/2027', semester: 'ganjil', period: null, periodLoaded: false, periodLoading: false, periodError: '', periodYear: '2026/2027', periodSemester: 'ganjil', rating: 'Baik', strengths: [], improvements: [], mode: 'auto', length: 'lengkap', note: '', saved: null, busy: false, archiveRows: [], archiveLoading: false, archiveError: '' };
 const ERAPOR_STRENGTHS = ['Santun', 'Suka Menolong', 'Rajin', 'Percaya Diri', 'Disiplin'];
 const ERAPOR_IMPROVEMENTS = ['Teliti', 'Tepat Waktu', 'Fokus'];
 function eraporEnsure() {
   if (!isT()) return;
   if (!SB) { ERAPOR.error = 'Koneksi Supabase belum tersedia.'; return; }
-  if (!ERAPOR.period && !ERAPOR.periodLoading) eraporPeriodLoad();
+  if (!ERAPOR.periodLoaded && !ERAPOR.periodLoading) {
+    eraporPeriodLoad().then(() => { if (!ERAPOR.students && !ERAPOR.loading) eraporLoadStudents(); });
+    return;
+  }
+  if (ERAPOR.periodLoading) return;
   if (!ERAPOR.students && !ERAPOR.loading) eraporLoadStudents();
 }
 async function eraporPeriodLoad() {
@@ -1599,6 +1603,7 @@ async function eraporPeriodLoad() {
     const { data, error } = await SB.from('erapor_periods').select('id,academic_year,semester,is_active').eq('is_active',true).maybeSingle();
     if (error) throw error;
     ERAPOR.period = data || null;
+    ERAPOR.periodLoaded = true;
     if (data) {
       ERAPOR.year = data.academic_year;
       ERAPOR.semester = data.semester;
@@ -1788,7 +1793,7 @@ const A = {
       toast('Gagal mengaktifkan periode: ' + ERAPOR.periodError, 'err');
     } finally { ERAPOR.periodLoading = false; if(cur==='erapor'&&isT()) re(); }
   },
-  async eraporReload() { ERAPOR.students = null; ERAPOR.error = ''; ERAPOR.saved = null; await eraporPeriodLoad(); await eraporLoadStudents(); },
+  async eraporReload() { ERAPOR.students = null; ERAPOR.error = ''; ERAPOR.saved = null; ERAPOR.periodLoaded = false; await eraporPeriodLoad(); await eraporLoadStudents(); },
   async eraporArchiveReload() { if (!isT()) return; await eraporArchiveLoad(); },
   async eraporArchiveEdit(d) {
     if (!isT()) return;
@@ -1816,6 +1821,7 @@ const A = {
   eraporGenerate() { if(!isT()||ERAPOR.mode!=='auto')return; ERAPOR.note=eraporCompose(); re(); },
   async eraporSave() {
     if(!isT()||!SB||!ERAPOR.selected||ERAPOR.busy)return;
+    if(!ERAPOR.period && !ERAPOR.saved) return toast('Aktifkan periode E-Rapor terlebih dahulu.','err');
     const note=(document.getElementById('eraporNote')?.value||ERAPOR.note).trim();
     if(!note)return toast('Catatan belum diisi.','err');
     if(!ERAPOR.year.trim())return toast('Tahun ajaran harus diisi.','err');
