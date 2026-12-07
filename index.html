@@ -1773,7 +1773,7 @@ const A = {
     if (!isT() || !SB || ERAPOR.periodLoading) return deny();
     const year = String(ERAPOR.periodYear || '').trim();
     const semester = ERAPOR.periodSemester;
-    if (!/^\\d{4}\\/\\d{4}$/.test(year)) return toast('Format tahun ajaran harus YYYY/YYYY.', 'err');
+    if (!/^\d{4}\/\d{4}$/.test(year)) return toast('Format tahun ajaran harus YYYY/YYYY.', 'err');
     if (!['ganjil','genap'].includes(semester)) return toast('Semester tidak valid.', 'err');
     if (!window.confirm('Aktifkan periode ' + year + ' · Semester ' + (semester==='ganjil'?'Ganjil':'Genap') + '? Data periode sebelumnya tetap tersimpan.')) return;
     ERAPOR.periodLoading = true; re();
