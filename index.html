@@ -1716,8 +1716,8 @@ const re = () => { render(); };
 const sel = (n) => `<option>${n}</option>`;
 const A = {
   async eraporReload() { ERAPOR.students = null; ERAPOR.error = ''; ERAPOR.saved = null; await eraporLoadStudents(); },
-  eraporToggle(d) { const group=d.group, value=d.value; if(group==='strengths' && ERAPOR_STRENGTHS.includes(value)){ERAPOR.strengths=ERAPOR.strengths.includes(value)?ERAPOR.strengths.filter(x=>x!==value):[...ERAPOR.strengths,value];} else if(group==='improvements' && ERAPOR_IMPROVEMENTS.includes(value)){ERAPOR.improvements=ERAPOR.improvements.includes(value)?ERAPOR.improvements.filter(x=>x!==value):[...ERAPOR.improvements,value];} re(); },
-  eraporMode(d) { if(!['auto','manual'].includes(d.value))return; ERAPOR.mode=d.value; if(d.value==='auto' && !ERAPOR.note)ERAPOR.note=eraporCompose(); re(); },
+  eraporToggle(d) { const group=d.group, value=d.value; if(group==='strengths' && ERAPOR_STRENGTHS.includes(value)){ERAPOR.strengths=ERAPOR.strengths.includes(value)?ERAPOR.strengths.filter(x=>x!==value):[...ERAPOR.strengths,value];} else if(group==='improvements' && ERAPOR_IMPROVEMENTS.includes(value)){ERAPOR.improvements=ERAPOR.improvements.includes(value)?ERAPOR.improvements.filter(x=>x!==value):[...ERAPOR.improvements,value];} if(ERAPOR.mode==='auto')ERAPOR.note=eraporCompose(); re(); },
+  eraporMode(d) { if(!['auto','manual'].includes(d.value))return; ERAPOR.mode=d.value; if(d.value==='auto')ERAPOR.note=eraporCompose(); re(); },
   eraporLength(d) { if(!['ringkas','lengkap'].includes(d.value))return; ERAPOR.length=d.value; if(ERAPOR.mode==='auto')ERAPOR.note=eraporCompose(); re(); },
   eraporGenerate() { if(!isT()||ERAPOR.mode!=='auto')return; ERAPOR.note=eraporCompose(); re(); },
   async eraporSave() {
