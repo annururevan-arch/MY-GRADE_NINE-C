@@ -565,7 +565,7 @@ function todayPanel() {
 const NAVS = {
   admin: [['my_profile', 'My Profile', 'user'], ['nurix_games', 'NURIX CLASS GAMES', 'gamepad-2'], ['akun', 'Manajemen Akun', 'key'], ['summary_mass', 'Input Summary Book Massal', 'bookcheck'], ['asas', 'Menu ASAS', 'graduation-cap'], ['galeri', 'Galeri', 'image'], ['pengumuman', 'Pengumuman', 'megaphone'], ['pengaturan', 'Pengaturan', 'settings'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator']],
   student: [['my_profile', 'My Profile', 'user'], ['nurix_games', 'NURIX CLASS GAMES', 'gamepad-2'], ['dash', 'Dashboard', 'home'], ['aspirasi', 'Aspirasi Kelas', 'message-square-heart'], ['profil', 'Profil Kelas', 'school'], ['struktur', 'Struktur Kelas', 'network'], ['jadwal', 'Jadwal Pelajaran & Piket', 'calendar'], ['galeri', 'Galeri', 'image'], ['summary', 'Summary Book', 'bookcheck'], ['nurix_ai', 'NURIX.AI Summary Book', 'sparkles'], ['asas', 'Menu ASAS', 'graduation-cap'], ['bta', 'BTA', 'book'], ['kas', 'Kas Kelas', 'wallet'], ['izin', 'Permission to Carry a Cell Phone', 'phone'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator'], ['tabungan', 'Tabungan', 'piggy-bank'], ['uang_jajan', 'Uang Jajan', 'wallet'], ['tugas_pribadi', 'Tugas Saya', 'clipboard-list'], ['rak_buku', 'Rak Buku', 'library'], ['tabel_periodik', 'Tabel Periodik', 'atom'], ['contact', 'Contact with Friends', 'messages-square']],
-  teacher: [['my_profile', 'My Profile', 'user'], ['nurix_games', 'NURIX CLASS GAMES', 'gamepad-2'], ['dash', 'Dashboard', 'home'], ['aspirasi', 'Aspirasi Kelas', 'message-square-heart'], ['siswa', 'Data Siswa', 'users'], ['profil', 'Profil Kelas', 'school'], ['struktur', 'Struktur Kelas', 'network'], ['jadwal', 'Jadwal Pelajaran & Piket', 'calendar'], ['galeri', 'Galeri', 'image'], ['summary', 'Summary Book', 'bookcheck'], ['asas', 'Menu ASAS', 'graduation-cap'], ['bta', 'BTA', 'book'], ['kas', 'Kas Kelas', 'wallet'], ['izin', 'Permission to Carry a Cell Phone', 'phone'], ['pengumuman', 'Pengumuman', 'megaphone'], ['pengaturan', 'Pengaturan', 'settings'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator'], ['tabel_periodik', 'Tabel Periodik', 'atom'], ['contact', 'Contact with Friends', 'messages-square']],
+  teacher: [['my_profile', 'My Profile', 'user'], ['nurix_games', 'NURIX CLASS GAMES', 'gamepad-2'], ['dash', 'Dashboard', 'home'], ['aspirasi', 'Aspirasi Kelas', 'message-square-heart'], ['siswa', 'Data Siswa', 'users'], ['profil', 'Profil Kelas', 'school'], ['struktur', 'Struktur Kelas', 'network'], ['jadwal', 'Jadwal Pelajaran & Piket', 'calendar'], ['galeri', 'Galeri', 'image'], ['summary', 'Summary Book', 'bookcheck'], ['asas', 'Menu ASAS', 'graduation-cap'], ['bta', 'BTA', 'book'], ['kas', 'Kas Kelas', 'wallet'], ['izin', 'Permission to Carry a Cell Phone', 'phone'], ['pengumuman', 'Pengumuman', 'megaphone'], ['pengaturan', 'Pengaturan', 'settings'], ['erapor', 'E-Rapor', 'file-text'], ['kalkulator', 'Kalkulator Ilmiah', 'calculator'], ['tabel_periodik', 'Tabel Periodik', 'atom'], ['contact', 'Contact with Friends', 'messages-square']],
 };
 function shell(inner) {
   const items = NAVS[navKey()], on = (k) => (cur === k || (cur === 'album' && k === 'galeri') ? 'on' : '');
@@ -1581,7 +1581,101 @@ function periodicGrid(){const q=String(F.periodicSearch||'').trim().toLowerCase(
 function periodicDetailHtml(){const x=PERIODIC.find(e=>e[0]===PERIODIC_SELECTED)||PERIODIC[0];return '<h2>'+ic('flask-conical')+'Detail unsur</h2><div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap"><div class="card" style="padding:12px 22px;text-align:center;min-width:90px"><small>'+x[0]+'</small><div style="font-size:36px;font-weight:800;color:var(--navy)">'+x[1]+'</div><small>'+x[4]+'</small></div><div><h2 style="margin:0 0 6px">'+x[2]+'</h2><p class="mut" style="margin:0">Nomor atom: <b>'+x[0]+'</b><br>Massa atom relatif: <b>'+x[3]+'</b></p></div></div><p class="tip">Tanda kurung siku menunjukkan nomor massa isotop untuk unsur yang tidak memiliki isotop stabil. Klasifikasi beberapa unsur berat dapat berbeda antarreferensi.</p>';}
 function pTabelPeriodik(){return hd('Tabel Periodik','Jelajahi 118 unsur berdasarkan nomor atom, simbol, nama, dan kategorinya.')+'<section class="card pad" style="margin-bottom:14px"><div class="fld"><label class="lb" for="periodic-search">Cari unsur</label><input id="periodic-search" data-f="periodicSearch" value="'+esc(F.periodicSearch||'')+'" placeholder="Nama, simbol, atau nomor atom…"></div><div class="fld"><label class="lb" for="periodic-category">Filter kategori</label><select id="periodic-category" data-f="periodicCategory">'+PERIODIC_CATS.map(v=>'<option value="'+esc(v)+'"'+((F.periodicCategory||'Semua kategori')===v?' selected':'')+'>'+esc(v)+'</option>').join('')+'</select></div><p class="tip">Pilih kotak unsur untuk melihat detailnya.</p></section><section class="card pad"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">'+ic('atom')+'118 Unsur Kimia</h2><span class="badge b-info">'+PERIODIC.length+' unsur</span></div><div id="periodic-grid" style="margin-top:14px">'+periodicGrid()+'</div></section><section id="periodic-detail" class="card pad" style="margin-top:14px">'+periodicDetailHtml()+'</section>';}
 
-const pages = { tabel_periodik: pTabelPeriodik, rak_buku: pRakBuku, nurix_games: pNurixGames, my_profile: pMyProfile, contact: pContact, tabungan: pTabungan, uang_jajan: pUangJajan, tugas_pribadi: pTugasPribadi, aspirasi: pAspirasi, summary_mass: pSummaryMass, dash: pDash, profil: pProfil, struktur: pStruktur, jadwal: pJadwal, galeri: pGaleri, album: pAlbum, summary: pSummary, nurix_ai: pNurixAI, asas: pAsas, bta: pBta, kas: pKas, izin: pIzin, kalkulator: pCalculator, siswa: pSiswa, pengumuman: pPengumuman, pengaturan: pPengaturan, akun: pAkun };
+
+/* ---------- E-RAPOR: CATATAN WALI KELAS ---------- */
+const ERAPOR = { students: null, loading: false, error: '', selected: '', year: '2026/2027', semester: 'ganjil', rating: 'Baik', strengths: [], improvements: [], mode: 'auto', length: 'lengkap', note: '', saved: null, busy: false };
+const ERAPOR_STRENGTHS = ['Santun', 'Suka Menolong', 'Rajin', 'Percaya Diri', 'Disiplin'];
+const ERAPOR_IMPROVEMENTS = ['Teliti', 'Tepat Waktu', 'Fokus'];
+function eraporEnsure() {
+  if (!isT()) return;
+  if (!SB) { ERAPOR.error = 'Koneksi Supabase belum tersedia.'; return; }
+  if (!ERAPOR.students && !ERAPOR.loading) eraporLoadStudents();
+}
+async function eraporLoadStudents() {
+  if (!SB || !isT() || ERAPOR.loading) return;
+  ERAPOR.loading = true; ERAPOR.error = '';
+  try {
+    const { data, error } = await SB.from('profiles').select('id,full_name,username,student_no').eq('role','siswa').order('full_name',{ascending:true});
+    if (error) throw error;
+    ERAPOR.students = data || [];
+    if (!ERAPOR.selected && ERAPOR.students.length) ERAPOR.selected = ERAPOR.students[0].id;
+    if (ERAPOR.selected) await eraporLoadNote(false);
+  } catch (e) {
+    console.error('E-Rapor students:',e);
+    ERAPOR.error = e.message || 'Daftar siswa gagal dimuat.';
+    ERAPOR.students = [];
+  } finally { ERAPOR.loading = false; if (cur === 'erapor' && isT()) re(); }
+}
+async function eraporLoadNote(refresh = true) {
+  if (!SB || !isT() || !ERAPOR.selected) { ERAPOR.saved = null; ERAPOR.note = ''; if(refresh)re(); return; }
+  try {
+    const { data, error } = await SB.from('report_card_notes').select('*').eq('student_profile_id',ERAPOR.selected).eq('academic_year',ERAPOR.year).eq('semester',ERAPOR.semester).maybeSingle();
+    if (error) throw error;
+    ERAPOR.saved = data || null;
+    ERAPOR.rating = data?.overall_rating || 'Baik';
+    ERAPOR.strengths = data?.strengths || [];
+    ERAPOR.improvements = data?.improvements || [];
+    ERAPOR.mode = data?.note_mode || 'auto';
+    ERAPOR.note = data?.note_text || '';
+  } catch(e) {
+    console.error('E-Rapor note:',e);
+    ERAPOR.saved = null;
+    ERAPOR.error = e.message || 'Catatan gagal dimuat.';
+  }
+  if(refresh && cur === 'erapor' && isT()) re();
+}
+function eraporCompose() {
+  const name = ERAPOR.students?.find(x => x.id === ERAPOR.selected)?.full_name || 'Siswa';
+  const strengths = ERAPOR.strengths;
+  const improvements = ERAPOR.improvements;
+  const opening = ERAPOR.rating === 'Sangat Baik'
+    ? 'Secara umum, ' + name + ' menunjukkan perkembangan yang sangat baik dalam kegiatan pembelajaran dan pembentukan karakter.'
+    : ERAPOR.rating === 'Perlu Bimbingan'
+      ? 'Secara umum, ' + name + ' masih memerlukan pendampingan dan bimbingan secara bertahap agar dapat mengembangkan kemampuan serta kebiasaan belajar yang lebih baik.'
+      : 'Secara umum, ' + name + ' menunjukkan perkembangan yang baik dalam kegiatan pembelajaran dan pembentukan karakter.';
+  const good = strengths.length ? 'Siswa menunjukkan sikap ' + strengths.map(x => x.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' dan $1') + '.' : '';
+  const improve = improvements.length
+    ? (ERAPOR.rating === 'Perlu Bimbingan' ? 'Ke depannya, siswa perlu mendapatkan pendampingan untuk meningkatkan ' : 'Ke depannya, siswa diharapkan terus meningkatkan ') + improvements.map(x => x.toLowerCase()).join(', ').replace(/, ([^,]*)$/, ' dan $1') + '.'
+    : 'Pertahankan kebiasaan positif dan terus tingkatkan semangat belajar.';
+  const full = [opening,good,improve].filter(Boolean).join(' ');
+  if (ERAPOR.length === 'ringkas') {
+    const brief = ERAPOR.rating === 'Sangat Baik'
+      ? name + ' menunjukkan perkembangan yang sangat baik. Pertahankan sikap positif dan terus tingkatkan prestasi.'
+      : ERAPOR.rating === 'Perlu Bimbingan'
+        ? name + ' perlu terus mendapatkan bimbingan agar perkembangan belajar dan sikapnya semakin baik.'
+        : name + ' menunjukkan perkembangan yang baik. Terus tingkatkan semangat belajar dan sikap positif.';
+    return brief + (improvements.length ? ' Perhatikan peningkatan ' + improvements.map(x=>x.toLowerCase()).join(' dan ') + '.' : '');
+  }
+  return full;
+}
+function pErapor() {
+  if (!isT()) return hd('E-Rapor','Halaman ini khusus untuk Guru / Wali Kelas.');
+  eraporEnsure();
+  const students = ERAPOR.students || [];
+  const selectedName = students.find(x=>x.id===ERAPOR.selected)?.full_name || '';
+  const chip = (label, group, active) => '<button type="button" class="btn '+(active?'pri':'sec')+' sm" data-act="eraporToggle" data-group="'+group+'" data-value="'+esc(label)+'" aria-pressed="'+active+'">'+esc(label)+'</button>';
+  const select = (id,label,value,options) => '<div><label class="lb" for="'+id+'">'+label+'</label><select id="'+id+'" data-erapor-field="'+id+'">'+options.map(([v,l])=>'<option value="'+esc(v)+'"'+(value===v?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select></div>';
+  return hd('E-Rapor · Catatan Wali Kelas','Pengisian catatan perkembangan siswa · SMP Muhammadiyah 1 Gombong',
+      '<button class="btn sec" type="button" data-act="eraporReload">'+ic('refresh-cw')+'Muat ulang</button>')+
+    (ERAPOR.error ? '<div class="note n-info">'+esc(ERAPOR.error)+'</div>' : '')+
+    (ERAPOR.loading ? '<div class="note">Memuat daftar siswa…</div>' : '')+
+    '<section class="card pad" style="margin-bottom:14px"><div class="grid g2">'+
+      select('studentId','Pilih Siswa',ERAPOR.selected, [['','Pilih siswa'],...students.map(x=>[x.id,x.full_name||x.username||'Siswa'])])+
+      select('semester','Semester',ERAPOR.semester,[['ganjil','Semester 1 · Ganjil'],['genap','Semester 2 · Genap']])+
+      '<div><label class="lb" for="eraporYear">Tahun Ajaran</label><input id="eraporYear" data-erapor-field="year" value="'+esc(ERAPOR.year)+'" placeholder="Contoh: 2026/2027"></div>'+
+      select('rating','Secara umum, siswa ini…',ERAPOR.rating,[['Sangat Baik','Sangat Baik'],['Baik','Baik'],['Perlu Bimbingan','Perlu Bimbingan']])+
+    '</div></section>'+
+    '<section class="card pad" style="margin-bottom:14px"><h2>'+ic('heart')+'Sikap Baiknya</h2><p class="mut">Pilih satu atau lebih sikap yang benar-benar terlihat.</p><div class="chips">'+ERAPOR_STRENGTHS.map(x=>chip(x,'strengths',ERAPOR.strengths.includes(x))).join('')+'</div>'+
+    '<h2 style="margin-top:20px">'+ic('target')+'Perlu Ditingkatkan</h2><p class="mut">Pilih aspek yang masih perlu dikembangkan.</p><div class="chips">'+ERAPOR_IMPROVEMENTS.map(x=>chip(x,'improvements',ERAPOR.improvements.includes(x))).join('')+'</div></section>'+
+    '<section class="card pad" style="margin-bottom:14px"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2 style="margin:0">'+ic('file-text')+'Hasil Catatan Wali Kelas</h2><span class="badge b-info">'+(ERAPOR.saved?'Sudah tersimpan':'Belum disimpan')+'</span></div>'+
+    '<div class="chips" style="margin:12px 0"><button class="btn '+(ERAPOR.mode==='auto'?'pri':'sec')+' sm" data-act="eraporMode" data-value="auto">Otomatis</button><button class="btn '+(ERAPOR.mode==='manual'?'pri':'sec')+' sm" data-act="eraporMode" data-value="manual">Tulis Manual</button><button class="btn '+(ERAPOR.length==='ringkas'?'pri':'sec')+' sm" data-act="eraporLength" data-value="ringkas">Ringkas</button><button class="btn '+(ERAPOR.length==='lengkap'?'pri':'sec')+' sm" data-act="eraporLength" data-value="lengkap">Lengkap</button></div>'+
+    '<textarea id="eraporNote" rows="5" style="width:100%;min-height:130px" placeholder="Catatan wali kelas…">'+esc(ERAPOR.note)+'</textarea>'+
+    '<p class="mut" style="margin:8px 0 0">Bahasa formal, santun, objektif, dan membangun sesuai jenjang SMP.</p>'+
+    '<div class="chips" style="margin-top:14px"><button class="btn sec" data-act="eraporGenerate" '+(ERAPOR.mode==='manual'?'disabled':'')+'>'+ic('refresh-cw')+'Buat / Buat Ulang</button><button class="btn pri" data-act="eraporSave" '+(!ERAPOR.selected||ERAPOR.busy?'disabled':'')+'>'+ic('save')+(ERAPOR.busy?'Menyimpan…':'Simpan Catatan')+'</button></div></section>'+
+    '<div class="note n-info">Catatan hanya dapat dikelola oleh akun Guru/Wali Kelas. Siswa, Bendahara, dan Pengelola tidak memperoleh akses ke menu maupun data E-Rapor.</div>';
+}
+
+const pages = { erapor: pErapor, tabel_periodik: pTabelPeriodik, rak_buku: pRakBuku, nurix_games: pNurixGames, my_profile: pMyProfile, contact: pContact, tabungan: pTabungan, uang_jajan: pUangJajan, tugas_pribadi: pTugasPribadi, aspirasi: pAspirasi, summary_mass: pSummaryMass, dash: pDash, profil: pProfil, struktur: pStruktur, jadwal: pJadwal, galeri: pGaleri, album: pAlbum, summary: pSummary, nurix_ai: pNurixAI, asas: pAsas, bta: pBta, kas: pKas, izin: pIzin, kalkulator: pCalculator, siswa: pSiswa, pengumuman: pPengumuman, pengaturan: pPengaturan, akun: pAkun };
 
 function render() {
   const app = $('#app'); document.body.classList.toggle('isapp', !!U);
@@ -1621,6 +1715,24 @@ const re = () => { render(); };
 /* ---------- aksi ---------- */
 const sel = (n) => `<option>${n}</option>`;
 const A = {
+  async eraporReload() { ERAPOR.students = null; ERAPOR.error = ''; ERAPOR.saved = null; await eraporLoadStudents(); },
+  eraporToggle(d) { const group=d.group, value=d.value; if(group==='strengths' && ERAPOR_STRENGTHS.includes(value)){ERAPOR.strengths=ERAPOR.strengths.includes(value)?ERAPOR.strengths.filter(x=>x!==value):[...ERAPOR.strengths,value];} else if(group==='improvements' && ERAPOR_IMPROVEMENTS.includes(value)){ERAPOR.improvements=ERAPOR.improvements.includes(value)?ERAPOR.improvements.filter(x=>x!==value):[...ERAPOR.improvements,value];} re(); },
+  eraporMode(d) { if(!['auto','manual'].includes(d.value))return; ERAPOR.mode=d.value; if(d.value==='auto' && !ERAPOR.note)ERAPOR.note=eraporCompose(); re(); },
+  eraporLength(d) { if(!['ringkas','lengkap'].includes(d.value))return; ERAPOR.length=d.value; if(ERAPOR.mode==='auto')ERAPOR.note=eraporCompose(); re(); },
+  eraporGenerate() { if(!isT()||ERAPOR.mode!=='auto')return; ERAPOR.note=eraporCompose(); re(); },
+  async eraporSave() {
+    if(!isT()||!SB||!ERAPOR.selected||ERAPOR.busy)return;
+    const note=(document.getElementById('eraporNote')?.value||ERAPOR.note).trim();
+    if(!note)return toast('Catatan belum diisi.','err');
+    if(!ERAPOR.year.trim())return toast('Tahun ajaran harus diisi.','err');
+    ERAPOR.busy=true; ERAPOR.note=note; re();
+    try {
+      const payload={student_profile_id:ERAPOR.selected,teacher_id:U.id,academic_year:ERAPOR.year.trim(),semester:ERAPOR.semester,overall_rating:ERAPOR.rating,strengths:ERAPOR.strengths,improvements:ERAPOR.improvements,note_mode:ERAPOR.mode,note_text:note};
+      const {data,error}=await SB.from('report_card_notes').upsert(payload,{onConflict:'student_profile_id,academic_year,semester'}).select('*').single();
+      if(error)throw error; ERAPOR.saved=data; toast('Catatan wali kelas berhasil disimpan.'); 
+    } catch(e) { console.error('E-Rapor save:',e); toast('Catatan belum tersimpan: '+(e.message||'Periksa SQL dan akses Supabase.'),'err'); }
+    finally { ERAPOR.busy=false; if(cur==='erapor'&&isT())re(); }
+  },
 
   periodicSelect(d) { const n=Number(d.id); if(PERIODIC.some(x=>x[0]===n)){PERIODIC_SELECTED=n;const g=$('#periodic-grid'),v=$('#periodic-detail');if(g)g.innerHTML=periodicGrid();if(v)v.innerHTML=periodicDetailHtml();} },
   async chatSearch() { await chatSearch(); },
@@ -2068,16 +2180,28 @@ A.savingGoalDelete = async d => { const g=PERSONAL.goals.find(x=>x.id===d.id);if
 A.pocketDelete = d => { const x=PERSONAL.pocket.find(y=>y.id===d.id);if(!x)return;confirmBox('Hapus catatan uang?','Catatan ini akan dihapus dari riwayatmu.',async()=>{try{const {error}=await SB.from('pocket_money_entries').delete().eq('id',x.id);if(error)throw error;toast('Catatan dihapus.');await personalRefresh();}catch(e){toast('Gagal menghapus: '+e.message,'err');}}); };
 A.personalTaskDelete = d => { const x=PERSONAL.tasks.find(y=>y.id===d.id);if(!x)return;confirmBox('Hapus tugas?','Tugas ini akan dihapus dari daftar pribadimu.',async()=>{try{const {error}=await SB.from('personal_tasks').delete().eq('id',x.id);if(error)throw error;toast('Tugas dihapus.');await personalRefresh();}catch(e){toast('Gagal menghapus: '+e.message,'err');}}); };
 document.addEventListener('change', async e => {
+  if(e.target?.dataset?.eraporField) {
+    const key=e.target.dataset.eraporField, value=e.target.value;
+    if(key==='studentId'){ERAPOR.selected=value;ERAPOR.saved=null;await eraporLoadNote(false);if(cur==='erapor'&&isT())re();}
+    else if(key==='semester'){ERAPOR.semester=value;ERAPOR.saved=null;await eraporLoadNote(false);if(cur==='erapor'&&isT())re();}
+    else if(key==='rating'){ERAPOR.rating=value;if(ERAPOR.mode==='auto')ERAPOR.note=eraporCompose();re();}
+    else if(key==='year'){ERAPOR.year=value;ERAPOR.saved=null;await eraporLoadNote(false);if(cur==='erapor'&&isT())re();}
+    return;
+  }
+
   if(e.target && e.target.id==='chat-file'){const f=e.target.files&&e.target.files[0];if(f && f.size>50*1024*1024){toast('Ukuran file maksimal 50 MB.','err');e.target.value='';return;}CHAT.file=f||null;re();return;} const id=e.target.dataset && e.target.dataset.taskStatus;if(!id||!U||isT()||isP())return;const status=e.target.value;if(!['Belum dikerjakan','Sedang dikerjakan','Selesai'].includes(status))return;try{const {error}=await SB.from('personal_tasks').update({status,updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',U.id);if(error)throw error;toast('Status tugas diperbarui.');await personalRefresh();}catch(err){toast('Gagal memperbarui status: '+err.message,'err');personalRefresh();} });
 
 const ANN_ACT = new Set(['anadd', 'anedit', 'andel', 'anpin']), ANY = new Set(['periodicSelect', 'nav', 'drawer', 'logout', 'lb', 'annreload', 'asasfile', 'kasreload', 'izreload', 'calcKey', 'calcHistoryClear', 'calcRecall']), ASAS_EDIT = new Set(['asasadd', 'asasedit', 'asasdel', 'asasreload']), KAS = new Set(['kasadd', 'kasedit', 'kasdel']);
-function allowed(act) { if (['chatSearch','chatOpen','chatReload','chatSend','chatOpenInbox','chatBack','chatInboxReload','chatFileClear','callStart','callAccept','callReject','callEnd','callMute'].includes(act)) return !!U && !isP(); if (['personalReload'].includes(act)) return !!U && !isT() && !isP(); if (['savingGoalAdd','savingTxnAdd','savingGoalDelete','pocketAdd','pocketDelete','personalTaskAdd','personalTaskDelete'].includes(act)) return !!U && !isT() && !isP(); if (['aspReload'].includes(act)) return !!U && !isP(); if (['aspSubmit'].includes(act)) return !!U && !isT() && !isP(); if (['aspReply'].includes(act)) return isT(); if (act === 'pwtog') return true; if (!U) return false; if (act === 'lb') return true; if (['aladd','aledit','aldel','phadd','phdel'].includes(act)) return galCan(); if (act === 'galreload') return true; if (ANY.has(act)) return true; if (act === 'summarkbulk') return isT() || isP(); if (PADM.has(act) || ADMIN_SUMMARY.has(act)) return isP(); if (ANN_ACT.has(act) || ASAS_EDIT.has(act)) return isT() || isP(); if (isP()) return false; if (SUMB.has(act)) return true; if (SUMS.has(act)) return !isT(); if (KAS.has(act)) return canKas(); if (act === 'izme') return !isT(); return isT(); }
+function allowed(act) { if (['eraporReload','eraporToggle','eraporMode','eraporLength','eraporGenerate','eraporSave'].includes(act)) return isT();  if (['chatSearch','chatOpen','chatReload','chatSend','chatOpenInbox','chatBack','chatInboxReload','chatFileClear','callStart','callAccept','callReject','callEnd','callMute'].includes(act)) return !!U && !isP(); if (['personalReload'].includes(act)) return !!U && !isT() && !isP(); if (['savingGoalAdd','savingTxnAdd','savingGoalDelete','pocketAdd','pocketDelete','personalTaskAdd','personalTaskDelete'].includes(act)) return !!U && !isT() && !isP(); if (['aspReload'].includes(act)) return !!U && !isP(); if (['aspSubmit'].includes(act)) return !!U && !isT() && !isP(); if (['aspReply'].includes(act)) return isT(); if (act === 'pwtog') return true; if (!U) return false; if (act === 'lb') return true; if (['aladd','aledit','aldel','phadd','phdel'].includes(act)) return galCan(); if (act === 'galreload') return true; if (ANY.has(act)) return true; if (act === 'summarkbulk') return isT() || isP(); if (PADM.has(act) || ADMIN_SUMMARY.has(act)) return isP(); if (ANN_ACT.has(act) || ASAS_EDIT.has(act)) return isT() || isP(); if (isP()) return false; if (SUMB.has(act)) return true; if (SUMS.has(act)) return !isT(); if (KAS.has(act)) return canKas(); if (act === 'izme') return !isT(); return isT(); }
 document.addEventListener('click', () => { if(!CALL.ringCtx)callUnlockAudio(); else if(CALL.ringCtx.state==='suspended')CALL.ringCtx.resume().catch(()=>{}); }, true);
 document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-act]'); if (!a) return;
   const fn = A[a.dataset.act]; if (fn && !allowed(a.dataset.act)) { deny(); return; } if (fn) { try { fn(a.dataset, a, e); } catch (err) { console.error(err); toast('Terjadi kesalahan pada preview.', 'err'); } }
 });
 document.addEventListener('input', (e) => {
+  if(e.target?.id==='eraporNote'){ERAPOR.note=e.target.value;return;}
+  if(e.target?.id==='eraporYear'){ERAPOR.year=e.target.value;return;}
+
   const k = e.target.dataset && e.target.dataset.f; if (!k) return;
   F[k] = e.target.value;
   if (cur === 'tabel_periodik') { if(k==='periodicSearch'||k==='periodicCategory'){const g=$('#periodic-grid');if(g)g.innerHTML=periodicGrid();} return; }
