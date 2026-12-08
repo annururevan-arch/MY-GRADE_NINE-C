@@ -2504,6 +2504,37 @@ document.addEventListener('submit', (e) => {
   if (id === 'chat-search') { if(!U || isP()) return deny(); F.chatUsername=String(new FormData(e.target).get('username')||''); return chatSearch(); }
   if (id === 'chat-send') { if(!U || isP()) return deny(); return chatSend(e.target); }
   if (id === 'profile-form') { if(!U) return deny(); return profileSave(e.target); }
+  if (id === 'akf') {
+    if (!isP()) return deny();
+    if (ACC.busy) return toast('Sedang memproses akun, mohon tunggu.', 'err');
+    const form = e.target;
+    const data = new FormData(form);
+    const username = String(data.get('username') || '').trim().toLowerCase();
+    const full_name = String(data.get('full_name') || '').trim();
+    const role = String(data.get('role') || '').trim();
+    const password = String(data.get('password') || '');
+    if (!/^[a-z0-9._-]{3,32}$/.test(username)) return toast('Username harus 3–32 karakter: huruf kecil, angka, titik, garis bawah, atau strip.', 'err');
+    if (!full_name || full_name.length > 100) return toast('Nama lengkap wajib diisi (maksimal 100 karakter).', 'err');
+    if (!['guru', 'siswa', 'bendahara', 'pengelola'].includes(role)) return toast('Pilih peran akun yang valid.', 'err');
+    if (password.length < 12 || password.length > 128) return toast('Password harus 12–128 karakter.', 'err');
+    const btn = form.querySelector('button[type="submit"]');
+    ACC.busy = true;
+    if (btn) { btn.disabled = true; btn.textContent = 'Membuat akun…'; }
+    callFn('create', { username, full_name, role, password }).then((r) => {
+      if (!r.ok) { toast(r.msg || 'Gagal membuat akun.', 'err'); return; }
+      form.reset();
+      ACC.rows = null;
+      toast('Akun berhasil dibuat.');
+      re();
+    }).catch((err) => {
+      console.error('Pembuatan akun:', err);
+      toast('Terjadi kesalahan saat membuat akun.', 'err');
+    }).finally(() => {
+      ACC.busy = false;
+      if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = 'Buat akun'; }
+    });
+    return;
+  }
   if (!U) return;
   if (id === 'izf') { if (isT()) return deny(); const f = new FormData(e.target), r = readPhone(f); if (r.err) return toast(r.err, 'err'); phoneSave(null, {...r.v, permission_date:f.get('permission_date')}); }
   if (id === 'nf') { if (!isT()) return deny(); const n = new FormData(e.target).get('name').trim(); if (n) { U.name = n; me().name = n; } re(); toast('Nama disimpan (simulasi).'); }
