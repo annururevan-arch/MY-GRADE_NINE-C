@@ -1583,7 +1583,7 @@ function pTabelPeriodik(){return hd('Tabel Periodik','Jelajahi 118 unsur berdasa
 
 
 /* ---------- E-RAPOR: CATATAN WALI KELAS ---------- */
-const ERAPOR = { students: null, loading: false, error: '', selected: '', year: '2026/2027', semester: 'ganjil', period: null, periodLoaded: false, periodLoading: false, periodError: '', periodYear: '2026/2027', periodSemester: 'ganjil', rating: 'Baik', strengths: [], improvements: [], mode: 'auto', length: 'lengkap', note: '', saved: null, busy: false, archiveRows: [], archiveLoading: false, archiveError: '', gradeSubjects: [], gradeRows: [], gradeLoading: false, gradeError: '', gradeForm: { subject_name: '', task_score: '', formative_score: '', summative_score: '', final_score: '', final_mode: 'auto' }, gradeBusy: false, subjectForm: { subject_name: '', task_weight: '30', formative_weight: '30', summative_weight: '40' } };
+const ERAPOR = { students: null, loading: false, error: '', selected: '', year: '2026/2027', semester: 'ganjil', period: null, periodLoaded: false, periodLoading: false, periodError: '', periodYear: '2026/2027', periodSemester: 'ganjil', rating: 'Baik', strengths: [], improvements: [], mode: 'auto', length: 'lengkap', note: '', saved: null, busy: false, archiveRows: [], archiveLoading: false, archiveError: '', gradeSubjects: [], gradeRows: [], gradeLoading: false, gradeError: '', gradeForm: { subject_name: '', task_score: '', formative_score: '', summative_score: '', final_score: '', final_mode: 'auto' }, gradeEditId: '', gradeBusy: false, subjectForm: { subject_name: '', task_weight: '30', formative_weight: '30', summative_weight: '40' } };
 const ERAPOR_STRENGTHS = ['Santun', 'Suka Menolong', 'Rajin', 'Percaya Diri', 'Disiplin'];
 const ERAPOR_IMPROVEMENTS = ['Teliti', 'Tepat Waktu', 'Fokus'];
 function eraporEnsure() {
@@ -1756,7 +1756,7 @@ function eraporGradesHtml() {
   const subjectOptions = ERAPOR.gradeSubjects.map(x => '<option value="'+escv(x.subject_name)+'"'+(ERAPOR.gradeForm.subject_name===x.subject_name?' selected':'')+'>'+escv(x.subject_name)+'</option>').join('');
   const scoreInput = (key,label) => '<div><label class="lb" for="eg-'+key+'">'+label+'</label><input id="eg-'+key+'" type="number" min="0" max="100" step="0.01" data-erapor-grade-field="'+key+'" value="'+escv(ERAPOR.gradeForm[key])+'" placeholder="0–100"></div>';
   const settingsRows = ERAPOR.gradeSubjects.map(x => '<tr><td>'+escv(x.subject_name)+'</td><td>'+escv(x.task_weight)+'%</td><td>'+escv(x.formative_weight)+'%</td><td>'+escv(x.summative_weight)+'%</td></tr>').join('');
-  const rows = ERAPOR.gradeRows.filter(x => x.student_profile_id === ERAPOR.selected).map(x => '<tr><td>'+escv(x.subject_name)+'</td><td>'+escv(x.task_score ?? '—')+'</td><td>'+escv(x.formative_score ?? '—')+'</td><td>'+escv(x.summative_score ?? '—')+'</td><td><b>'+escv(x.final_score ?? '—')+'</b></td><td>'+ (x.final_mode==='manual'?'Manual':'Otomatis') +'</td></tr>').join('');
+  const rows = ERAPOR.gradeRows.filter(x => x.student_profile_id === ERAPOR.selected).map(x => '<tr><td>'+escv(x.subject_name)+'</td><td>'+escv(x.task_score ?? '—')+'</td><td>'+escv(x.formative_score ?? '—')+'</td><td>'+escv(x.summative_score ?? '—')+'</td><td><b>'+escv(x.final_score ?? '—')+'</b></td><td>'+ (x.final_mode==='manual'?'Manual':'Otomatis') +'</td><td><button type="button" class="btn sec sm" data-act="eraporGradeEdit" data-id="'+escv(x.id)+'">Edit</button> <button type="button" class="btn bad sm" data-act="eraporGradeDelete" data-id="'+escv(x.id)+'">Hapus</button></td></tr>').join('');
   return '<section class="card pad" style="margin-top:16px"><h2>'+ic('graduation-cap')+'Rekap Nilai Akademik</h2><p class="mut">Nilai hanya dapat dikelola oleh Guru dan mengikuti periode E-Rapor aktif.</p>'+
     (ERAPOR.gradeError?'<div class="note n-warn">'+escv(ERAPOR.gradeError)+'</div>':'')+
     (!ERAPOR.period?'<div class="note n-info">Aktifkan periode E-Rapor sebelum mengelola nilai.</div>':'')+
@@ -1772,8 +1772,8 @@ function eraporGradesHtml() {
     scoreInput('task_score','Nilai Tugas')+scoreInput('formative_score','Nilai Formatif')+scoreInput('summative_score','Nilai Sumatif')+
     '<div><label class="lb" for="eg-final-mode">Nilai Akhir</label><select id="eg-final-mode" data-erapor-grade-field="final_mode"><option value="auto"'+(ERAPOR.gradeForm.final_mode==='auto'?' selected':'')+'>Hitung otomatis dari bobot</option><option value="manual"'+(ERAPOR.gradeForm.final_mode==='manual'?' selected':'')+'>Isi manual</option></select></div>'+
     (ERAPOR.gradeForm.final_mode==='manual'?scoreInput('final_score','Nilai Akhir Manual'):'<div class="note n-info">Nilai akhir akan dihitung otomatis berdasarkan bobot mata pelajaran.</div>')+
-    '</div><button class="btn pri" type="button" data-act="eraporGradeSave" style="margin-top:12px" '+(!ERAPOR.period||!ERAPOR.selected||!ERAPOR.gradeSubjects.length||ERAPOR.gradeBusy?'disabled':'')+'>'+ic('save')+(ERAPOR.gradeBusy?'Menyimpan…':'Simpan Nilai')+'</button>'+
-    '<h3 style="margin-top:22px">Rekap Nilai Siswa Terpilih</h3><div class="tw"><table><thead><tr><th>Mata Pelajaran</th><th>Tugas</th><th>Formatif</th><th>Sumatif</th><th>Nilai Akhir</th><th>Metode</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">Belum ada nilai untuk siswa ini pada periode aktif.</td></tr>')+'</tbody></table></div>'+
+    '</div><button class="btn pri" type="button" data-act="eraporGradeSave" style="margin-top:12px" '+(!ERAPOR.period||!ERAPOR.selected||!ERAPOR.gradeSubjects.length||ERAPOR.gradeBusy?'disabled':'')+'>'+ic('save')+(ERAPOR.gradeBusy?'Menyimpan…':(ERAPOR.gradeEditId?'Perbarui Nilai':'Simpan Nilai'))+'</button>'+(ERAPOR.gradeEditId?'<button class="btn sec" type="button" data-act="eraporGradeCancel" style="margin:10px 0 0 8px">Batal Edit</button>':'')+
+    '<h3 style="margin-top:22px">Rekap Nilai Siswa Terpilih</h3><div class="tw"><table><thead><tr><th>Mata Pelajaran</th><th>Tugas</th><th>Formatif</th><th>Sumatif</th><th>Nilai Akhir</th><th>Metode</th><th>Aksi</th></tr></thead><tbody>'+(rows||'<tr><td colspan="7">Belum ada nilai untuk siswa ini pada periode aktif.</td></tr>')+'</tbody></table></div>'+
     '<p class="hint" style="margin-top:10px">Perubahan bobot tidak mengubah nilai yang sudah tersimpan. Nilai yang sudah ada harus dihitung ulang dan disimpan secara terpisah oleh Guru.</p></section>';
 }
 const pages = { erapor: pErapor, tabel_periodik: pTabelPeriodik, rak_buku: pRakBuku, nurix_games: pNurixGames, my_profile: pMyProfile, contact: pContact, tabungan: pTabungan, uang_jajan: pUangJajan, tugas_pribadi: pTugasPribadi, aspirasi: pAspirasi, summary_mass: pSummaryMass, dash: pDash, profil: pProfil, struktur: pStruktur, jadwal: pJadwal, galeri: pGaleri, album: pAlbum, summary: pSummary, nurix_ai: pNurixAI, asas: pAsas, bta: pBta, kas: pKas, izin: pIzin, kalkulator: pCalculator, siswa: pSiswa, pengumuman: pPengumuman, pengaturan: pPengaturan, akun: pAkun };
@@ -1880,10 +1880,35 @@ const A = {
       const payload = { period_id: ERAPOR.period.id, student_profile_id: ERAPOR.selected, subject_name: subject.subject_name, task_score: task, formative_score: formative, summative_score: summative, final_score: finalScore, final_mode: mode, created_by: U.id };
       const { error } = await SB.from('erapor_grades').upsert(payload, { onConflict: 'period_id,student_profile_id,subject_name' });
       if (error) throw error;
-      ERAPOR.gradeForm = { ...ERAPOR.gradeForm, task_score: '', formative_score: '', summative_score: '', final_score: '', final_mode: 'auto' };
+      ERAPOR.gradeEditId = ''; ERAPOR.gradeForm = { ...ERAPOR.gradeForm, task_score: '', formative_score: '', summative_score: '', final_score: '', final_mode: 'auto' };
       await eraporGradeLoad();
       toast('Nilai berhasil disimpan.');
     } catch(e) { console.error(e); toast('Nilai gagal disimpan: '+(e.message||'Periksa akses Supabase.'), 'err'); }
+    finally { ERAPOR.gradeBusy = false; re(); }
+  },
+  async eraporGradeEdit(d) {
+    if (!isT()) return deny();
+    const row = ERAPOR.gradeRows.find(x => x.id === d.id);
+    if (!row) return toast('Nilai tidak ditemukan. Muat ulang data.', 'err');
+    ERAPOR.selected = row.student_profile_id;
+    ERAPOR.gradeEditId = row.id;
+    ERAPOR.gradeForm = { subject_name: row.subject_name, task_score: row.task_score ?? '', formative_score: row.formative_score ?? '', summative_score: row.summative_score ?? '', final_score: row.final_score ?? '', final_mode: row.final_mode || 'auto' };
+    re(); window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    toast('Nilai dimuat ke formulir. Silakan ubah lalu pilih Perbarui Nilai.');
+  },
+  eraporGradeCancel() { if (!isT()) return deny(); ERAPOR.gradeEditId = ''; ERAPOR.gradeForm = { ...ERAPOR.gradeForm, task_score: '', formative_score: '', summative_score: '', final_score: '', final_mode: 'auto' }; re(); },
+  async eraporGradeDelete(d) {
+    if (!isT() || !SB || ERAPOR.gradeBusy) return deny();
+    const row = ERAPOR.gradeRows.find(x => x.id === d.id);
+    if (!row) return toast('Nilai tidak ditemukan. Muat ulang data.', 'err');
+    if (!window.confirm('Hapus nilai '+row.subject_name+' untuk siswa ini pada periode aktif? Tindakan ini tidak dapat dibatalkan.')) return;
+    ERAPOR.gradeBusy = true; re();
+    try {
+      const { error } = await SB.from('erapor_grades').delete().eq('id', row.id);
+      if (error) throw error;
+      if (ERAPOR.gradeEditId === row.id) ERAPOR.gradeEditId = '';
+      await eraporGradeLoad(); toast('Nilai berhasil dihapus.');
+    } catch(e) { console.error(e); toast('Nilai gagal dihapus: '+(e.message||'Periksa akses Supabase.'), 'err'); }
     finally { ERAPOR.gradeBusy = false; re(); }
   },
   async eraporArchiveReload() { if (!isT()) return; await eraporArchiveLoad(); },
@@ -2394,7 +2419,7 @@ document.addEventListener('change', async e => {
   if(e.target && e.target.id==='chat-file'){const f=e.target.files&&e.target.files[0];if(f && f.size>50*1024*1024){toast('Ukuran file maksimal 50 MB.','err');e.target.value='';return;}CHAT.file=f||null;re();return;} const id=e.target.dataset && e.target.dataset.taskStatus;if(!id||!U||isT()||isP())return;const status=e.target.value;if(!['Belum dikerjakan','Sedang dikerjakan','Selesai'].includes(status))return;try{const {error}=await SB.from('personal_tasks').update({status,updated_at:new Date().toISOString()}).eq('id',id).eq('user_id',U.id);if(error)throw error;toast('Status tugas diperbarui.');await personalRefresh();}catch(err){toast('Gagal memperbarui status: '+err.message,'err');personalRefresh();} });
 
 const ANN_ACT = new Set(['anadd', 'anedit', 'andel', 'anpin']), ANY = new Set(['periodicSelect', 'nav', 'drawer', 'logout', 'lb', 'annreload', 'asasfile', 'kasreload', 'izreload', 'calcKey', 'calcHistoryClear', 'calcRecall']), ASAS_EDIT = new Set(['asasadd', 'asasedit', 'asasdel', 'asasreload']), KAS = new Set(['kasadd', 'kasedit', 'kasdel']);
-function allowed(act) { if (['eraporReload','eraporPeriodActivate','eraporToggle','eraporMode','eraporLength','eraporGenerate','eraporSave','eraporArchiveReload','eraporArchiveEdit','eraporArchiveDelete','eraporSubjectSave','eraporGradeSave'].includes(act)) return isT();  if (['chatSearch','chatOpen','chatReload','chatSend','chatOpenInbox','chatBack','chatInboxReload','chatFileClear','callStart','callAccept','callReject','callEnd','callMute'].includes(act)) return !!U && !isP(); if (['personalReload'].includes(act)) return !!U && !isT() && !isP(); if (['savingGoalAdd','savingTxnAdd','savingGoalDelete','pocketAdd','pocketDelete','personalTaskAdd','personalTaskDelete'].includes(act)) return !!U && !isT() && !isP(); if (['aspReload'].includes(act)) return !!U && !isP(); if (['aspSubmit'].includes(act)) return !!U && !isT() && !isP(); if (['aspReply'].includes(act)) return isT(); if (act === 'pwtog') return true; if (!U) return false; if (act === 'lb') return true; if (['aladd','aledit','aldel','phadd','phdel'].includes(act)) return galCan(); if (act === 'galreload') return true; if (ANY.has(act)) return true; if (act === 'summarkbulk') return isT() || isP(); if (PADM.has(act) || ADMIN_SUMMARY.has(act)) return isP(); if (ANN_ACT.has(act) || ASAS_EDIT.has(act)) return isT() || isP(); if (isP()) return false; if (SUMB.has(act)) return true; if (SUMS.has(act)) return !isT(); if (KAS.has(act)) return canKas(); if (act === 'izme') return !isT(); return isT(); }
+function allowed(act) { if (['eraporReload','eraporPeriodActivate','eraporToggle','eraporMode','eraporLength','eraporGenerate','eraporSave','eraporArchiveReload','eraporArchiveEdit','eraporArchiveDelete','eraporSubjectSave','eraporGradeSave','eraporGradeEdit','eraporGradeCancel','eraporGradeDelete'].includes(act)) return isT();  if (['chatSearch','chatOpen','chatReload','chatSend','chatOpenInbox','chatBack','chatInboxReload','chatFileClear','callStart','callAccept','callReject','callEnd','callMute'].includes(act)) return !!U && !isP(); if (['personalReload'].includes(act)) return !!U && !isT() && !isP(); if (['savingGoalAdd','savingTxnAdd','savingGoalDelete','pocketAdd','pocketDelete','personalTaskAdd','personalTaskDelete'].includes(act)) return !!U && !isT() && !isP(); if (['aspReload'].includes(act)) return !!U && !isP(); if (['aspSubmit'].includes(act)) return !!U && !isT() && !isP(); if (['aspReply'].includes(act)) return isT(); if (act === 'pwtog') return true; if (!U) return false; if (act === 'lb') return true; if (['aladd','aledit','aldel','phadd','phdel'].includes(act)) return galCan(); if (act === 'galreload') return true; if (ANY.has(act)) return true; if (act === 'summarkbulk') return isT() || isP(); if (PADM.has(act) || ADMIN_SUMMARY.has(act)) return isP(); if (ANN_ACT.has(act) || ASAS_EDIT.has(act)) return isT() || isP(); if (isP()) return false; if (SUMB.has(act)) return true; if (SUMS.has(act)) return !isT(); if (KAS.has(act)) return canKas(); if (act === 'izme') return !isT(); return isT(); }
 document.addEventListener('click', () => { if(!CALL.ringCtx)callUnlockAudio(); else if(CALL.ringCtx.state==='suspended')CALL.ringCtx.resume().catch(()=>{}); }, true);
 document.addEventListener('click', (e) => {
   const a = e.target.closest('[data-act]'); if (!a) return;
@@ -2402,7 +2427,7 @@ document.addEventListener('click', (e) => {
 });
 document.addEventListener('input', (e) => {
   if(e.target?.id==='eraporNote'){ERAPOR.note=e.target.value;return;}
-  if(e.target?.dataset?.eraporGradeField){const key=e.target.dataset.eraporGradeField;if(key==='subject_name')ERAPOR.subjectForm.subject_name=e.target.value;else if(key==='task_score'||key==='formative_score'||key==='summative_score'||key==='final_score')ERAPOR.gradeForm[key]=e.target.value;return;}
+  if(e.target?.dataset?.eraporGradeField){const key=e.target.dataset.eraporGradeField;if(key==='subject_name')ERAPOR.subjectForm.subject_name=e.target.value;else if(key==='subject_task_weight')ERAPOR.subjectForm.task_weight=e.target.value;else if(key==='subject_formative_weight')ERAPOR.subjectForm.formative_weight=e.target.value;else if(key==='subject_summative_weight')ERAPOR.subjectForm.summative_weight=e.target.value;else if(key==='grade_subject')ERAPOR.gradeForm.subject_name=e.target.value;else if(key==='final_mode')ERAPOR.gradeForm.final_mode=e.target.value;else if(['task_score','formative_score','summative_score','final_score'].includes(key))ERAPOR.gradeForm[key]=e.target.value;return;}
   if(e.target?.id==='eraporYear'){ERAPOR.year=e.target.value;return;}
 
   const k = e.target.dataset && e.target.dataset.f; if (!k) return;
